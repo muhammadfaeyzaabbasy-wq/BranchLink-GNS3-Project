@@ -50,7 +50,9 @@ GNS3 VM menjalankan perangkat virtual yang membutuhkan backend virtualisasi, ter
 3. Unduh paket untuk VMware.
 4. Jika berkas unduhan berbentuk arsip, ekstrak terlebih dahulu ke folder yang mudah ditemukan.
 5. Di beranda dan menu sangat awal Workstation Pro 17, klik *Open a Virtual Machine* atau yang tengah pada gambar berikut:
+
 <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/52698bbd-565e-45e0-a29a-20b0e3284def" />
+
 6. Periksa pengaturan CPU dan RAM GNS3 VM sebelum menjalankannya. Alokasikan sumber daya sesuai kapasitas komputer host dan jumlah perangkat yang akan disimulasikan.
 7. Nyalakan GNS3 VM dan tunggu hingga proses boot selesai.
 
@@ -61,9 +63,7 @@ GNS3 VM menjalankan perangkat virtual yang membutuhkan backend virtualisasi, ter
 
 <img width="373" height="30" alt="image" src="https://github.com/user-attachments/assets/8d709645-f6ee-4f10-8565-a927293d9fc8" />
 
-
 <img width="307" height="126" alt="S" src="https://github.com/user-attachments/assets/c241bc3d-2d80-4d78-a52f-b081bbed673e" />
-
 
 3. Pilih penggunaan GNS3 VM.
 
@@ -81,9 +81,7 @@ GNS3 VM menjalankan perangkat virtual yang membutuhkan backend virtualisasi, ter
 
 Note: *Silakan tunggu sampai server VM sinkron dengan GNS3*
 
-
 <img width="401" height="900" alt="image" src="https://github.com/user-attachments/assets/82e58106-91de-460d-8d32-e7dc3d572967" />
-
 
 Jika sudah terkonek dengan VM, biasanya di bagian Server Summary di tab bagian kanan, di bawah nama perangkat, ada GNS3 VM yang aktif ditandai dengan dot berwarna hijau!
 
