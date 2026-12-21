@@ -21,6 +21,11 @@ BRANCH1> ping 10.10.10.1
 ```
 
 ### Hasil pengujian
+<img width="560" height="202" alt="Screenshot 2026-12-21 193755" src="https://github.com/user-attachments/assets/b73d9c6e-4d5e-4729-bb33-f9f8adac5fe9" />
+
+<img width="407" height="139" alt="Screenshot 2026-12-21 193829" src="https://github.com/user-attachments/assets/9cf57c9c-b22a-4b78-920e-f78b6a2e0559" />
+
+<img width="422" height="142" alt="Screenshot 2026-12-21 193841" src="https://github.com/user-attachments/assets/148c8175-f1f0-4215-94f3-491742d906e3" />
 
 | Sumber | Tujuan | Paket diterima | Packet loss | Average RTT hasil perhitungan | Status |
 |---|---|---:|---:|---:|---|
@@ -45,6 +50,7 @@ Output VPCS mencatat lima balasan untuk setiap pengujian. Nilai RTT per paket ya
 Memastikan koneksi Branch tetap berjalan melalui jalur Ethernet ketika koneksi PPPoE sebagai jalur utama tidak tersedia, lalu kembali menggunakan PPPoE setelah koneksi dipulihkan.
 
 ### Kondisi awal
+<img width="968" height="359" alt="Screenshot 2026-12-21 194137" src="https://github.com/user-attachments/assets/594850fb-4eee-4535-9729-a911c5faacd6" />
 
 Pada CHR-BRANCH, interface PPPoE client `PPPOE-HQ` berstatus `R - RUNNING`. Route PPPoE menuju default route, jaringan Staff HQ, dan jaringan Guest HQ aktif dengan distance `1`. Route Ethernet melalui `10.255.0.1` tersedia dengan distance `5` sebagai jalur cadangan.
 
@@ -56,6 +62,7 @@ PPPoE client dinonaktifkan secara administratif pada CHR-BRANCH:
 /interface pppoe-client disable PPPOE-HQ
 /ip route print
 ```
+<img width="526" height="301" alt="Screenshot 2026-12-21 194405" src="https://github.com/user-attachments/assets/5d590ca7-55fa-4922-b2f6-826fd57a9b1b" />
 
 Setelah route Ethernet menjadi aktif, konektivitas diuji dari CHR-BRANCH:
 
@@ -64,6 +71,7 @@ Setelah route Ethernet menjadi aktif, konektivitas diuji dari CHR-BRANCH:
 /ping 10.10.10.1 count=5
 /ping 1.1.1.1 count=5
 ```
+<img width="669" height="423" alt="Screenshot 2026-12-21 194448" src="https://github.com/user-attachments/assets/f8ff2c3d-50be-4b13-8307-9d66d25dc7ce" />
 
 Setelah pengujian jalur cadangan, PPPoE diaktifkan kembali:
 
@@ -72,6 +80,7 @@ Setelah pengujian jalur cadangan, PPPoE diaktifkan kembali:
 /interface pppoe-client print
 /ip route print
 ```
+<img width="469" height="298" alt="Screenshot 2026-12-21 194620" src="https://github.com/user-attachments/assets/14da9a78-1aaa-4400-a30a-d9ece7c13468" />
 
 ### Hasil pengujian jalur cadangan
 
@@ -104,6 +113,8 @@ Bukti yang dicatat berupa perintah disable/enable PPPoE, output tabel routing, s
 Memastikan jaringan Guest tidak dapat menjangkau endpoint pada jaringan Staff dan Branch yang diuji, tetapi tetap dapat mengakses internet dan layanan DNS.
 
 ### Perangkat dan alamat pengujian
+*Bukti selamat*: <img width="298" height="181" alt="Screenshot 2026-12-21 194813" src="https://github.com/user-attachments/assets/5db98e62-1896-4966-a87f-e2fe388cc1d5" />
+
 
 | Perangkat | IP Address | Gateway |
 |---|---|---|
@@ -114,6 +125,7 @@ Memastikan jaringan Guest tidak dapat menjangkau endpoint pada jaringan Staff da
 ### Hasil pengujian konektivitas
 
 Pengujian dilakukan dari GUEST1:
+<img width="431" height="380" alt="Screenshot 2026-12-21 194920" src="https://github.com/user-attachments/assets/7f48fb26-f7f8-4907-90cd-224e10fd92f3" />
 
 | Tujuan | Hasil | Status |
 |---|---|---|
@@ -124,7 +136,9 @@ Pengujian dilakukan dari GUEST1:
 ### Verifikasi counter firewall
 
 Setelah pengujian ping, counter pada CHR-HQ menunjukkan:
+<img width="516" height="799" alt="Screenshot 2026-12-21 195039" src="https://github.com/user-attachments/assets/f9c83003-e5c6-45b7-bbdc-a00645f55d0b" />
 
+Perhatikan pada:
 | Firewall rule | Packets | Bytes |
 |---|---:|---:|
 | `FORWARD - Block Guest to Staff` | 5 | 420 |
@@ -136,6 +150,7 @@ Counter tersebut sesuai dengan trafik pengujian: lima paket menuju Staff dan lim
 ### Pengujian DNS Guest
 
 Dari GUEST1, perintah `ping google.com` berhasil me-resolve nama domain menjadi `74.125.24.100`. Lima paket ping ke alamat hasil resolusi juga menerima balasan.
+<img width="457" height="127" alt="Screenshot 2026-12-21 195123" src="https://github.com/user-attachments/assets/b2157b73-1382-4b10-8ffb-10f0a3acfa35" />
 
 ### Interpretasi dan batas pengujian
 
@@ -233,6 +248,7 @@ Memastikan trafik dari jaringan Guest (`10.10.20.0/24`) diproses oleh Simple Que
 ### Konfigurasi yang diuji
 
 Simple Queue pada CHR-HQ:
+<img width="1063" height="55" alt="Screenshot 2026-12-21 214607" src="https://github.com/user-attachments/assets/ecf8a50d-34d2-47fb-8d86-9a3edb9c2983" />
 
 | Parameter | Nilai |
 |---|---|
@@ -243,6 +259,7 @@ Simple Queue pada CHR-HQ:
 | Max-limit upload/download | `256k/512k` |
 
 PCQ Type:
+<img width="1038" height="264" alt="Screenshot 2026-12-21 214716" src="https://github.com/user-attachments/assets/34ebf1ee-f9a2-419a-a61d-8e63842432bf" />
 
 | Parameter | Upload | Download |
 |---|---:|---:|
@@ -251,8 +268,12 @@ PCQ Type:
 | Classifier | `src-address` | `dst-address` |
 
 ### Persiapan dan diagnosis Ubuntu-Guest-Test
+<img width="1072" height="96" alt="image" src="https://github.com/user-attachments/assets/7431072f-858e-4bc0-a678-fea0c8e1ae4a" />
 
 Sebelum pengujian throughput, Ubuntu-Guest-Test diperiksa karena percobaan download pertama gagal dengan pesan `curl: (6) Could not resolve host: speed.cloudflare.com`. Pemeriksaan menunjukkan masalahnya bukan pada QoS, melainkan Ubuntu belum memiliki konfigurasi IPv4 dan route:
+<img width="364" height="46" alt="Screenshot 2026-12-21 214854" src="https://github.com/user-attachments/assets/361eeeeb-c1c6-41b3-b52b-c29d36917e9d" />
+<img width="342" height="49" alt="Screenshot 2026-12-21 214940" src="https://github.com/user-attachments/assets/a7e46a5e-b3ef-4c54-8676-e022de05ee01" />
+<img width="327" height="31" alt="Screenshot 2026-12-21 214920" src="https://github.com/user-attachments/assets/83cdf62b-3a2b-46dc-828a-7ba6cfeb71d4" />
 
 - `ip route` tidak menampilkan rute.
 - `/etc/resolv.conf` kosong.
@@ -261,6 +282,7 @@ Sebelum pengujian throughput, Ubuntu-Guest-Test diperiksa karena percobaan downl
 - `dhclient -v eth0` menghasilkan `command not found`; `udhcpc`, `dhcpcd`, dan `nmcli` juga tidak ditemukan.
 
 Untuk kebutuhan pengujian saja, Ubuntu-Guest-Test diberi alamat statis di luar DHCP pool Guest:
+<img width="576" height="136" alt="Screenshot 2026-12-21 200802" src="https://github.com/user-attachments/assets/7e416dc6-d331-4d99-bdee-be17bb687c56" />
 
 ```bash
 ip addr add 10.10.20.250/24 dev eth0
@@ -269,6 +291,7 @@ echo "nameserver 10.10.20.1" > /etc/resolv.conf
 ```
 
 Verifikasi setelah konfigurasi sementara:
+<img width="460" height="351" alt="Screenshot 2026-12-21 200851" src="https://github.com/user-attachments/assets/cec95031-eb11-4802-90da-0108ab145d68" />
 
 | Pemeriksaan | Hasil |
 |---|---|
@@ -277,6 +300,8 @@ Verifikasi setelah konfigurasi sementara:
 | Ping gateway | 4/4 berhasil, loss 0%, average RTT 3,570 ms |
 | Ping internet `1.1.1.1` | 4/4 berhasil, loss 0%, average RTT 8,334 ms |
 | Resolusi `speed.cloudflare.com` | Berhasil melalui `getent hosts` |
+
+<img width="1074" height="107" alt="Screenshot 2026-12-21 215206" src="https://github.com/user-attachments/assets/6cc99283-d4e1-4a4f-9704-cf2bb023ff88" />
 
 Percobaan download berikutnya menggunakan IPv4 berhenti dengan `curl: (77) error adding trust anchors from file: /etc/ssl/certs/ca-certificates.crt`. Karena trust store CA pada image Ubuntu tersebut tidak tersedia dengan benar, pengujian sementara dilanjutkan menggunakan opsi `-k` untuk melewati verifikasi sertifikat TLS. Ini hanya workaround untuk lab, bukan rekomendasi penggunaan normal.
 
@@ -293,6 +318,7 @@ curl -4 -k -L --max-time 60 -o /dev/null -w "Download: %{size_download} bytes\\n
 Opsi `-k` digunakan hanya untuk pengujian ini karena trust store sertifikat CA pada Ubuntu-Guest-Test menghasilkan error. Opsi tersebut menonaktifkan verifikasi sertifikat TLS, sehingga tidak disarankan untuk penggunaan normal.
 
 Hasil download:
+<img width="1076" height="156" alt="Screenshot 2026-12-21 215337" src="https://github.com/user-attachments/assets/d8d63247-3cb5-47f1-8f9d-f3a381327bda" />
 
 | Parameter | Hasil |
 |---|---:|
@@ -333,6 +359,7 @@ Percobaan awal untuk memakai GUEST1 sebagai klien kedua hanya menghasilkan lima 
 Untuk pengujian multi-client, Ubuntu-Branch-Test sementara dipindahkan dari SW-BRANCH ke SW-GUEST. Alamat statis sementara yang digunakan adalah `10.10.20.251/24`, sedangkan Ubuntu-Guest-Test menggunakan `10.10.20.250/24`. Kedua klien berada dalam subnet Guest yang sama dan menggunakan gateway `10.10.20.1`.
 
 Kedua klien menjalankan download secara bersamaan. Sampel statistik Simple Queue ketika keduanya aktif:
+<img width="906" height="90" alt="Screenshot 2026-12-21 215758" src="https://github.com/user-attachments/assets/9882b699-e03d-4fc6-af76-cb642a44fcc3" />
 
 | Parameter | Hasil pengamatan |
 |---|---:|
@@ -344,6 +371,7 @@ Kedua klien menjalankan download secara bersamaan. Sampel statistik Simple Queue
 | PCQ queues | 2/2 |
 
 Sampel lain ketika kedua klien masih aktif menunjukkan:
+<img width="1060" height="65" alt="Screenshot 2026-12-21 215848" src="https://github.com/user-attachments/assets/782ea643-67b4-439a-a7a5-e25707667058" />
 
 | Parameter | Hasil pengamatan |
 |---|---:|
@@ -366,6 +394,7 @@ Kedua proses mencapai batas waktu 60 detik yang ditentukan pada perintah curl. K
 ### Verifikasi konfigurasi dan statistik akhir
 
 Konfigurasi yang diperiksa kembali pada CHR-HQ:
+<img width="1058" height="108" alt="Screenshot 2026-12-21 220112" src="https://github.com/user-attachments/assets/5ee45866-b16f-412e-b9fa-a7bf609b673c" />
 
 ```routeros
 /queue simple print detail where name="QOS-GUEST"
@@ -396,10 +425,12 @@ Namun, pengujian ini belum membuktikan:
 Kecepatan server tujuan, kondisi jaringan, dan batas throughput CHR Free dapat memengaruhi hasil pengukuran. Karena itu, angka throughput dicatat sebagai hasil observasi, bukan sebagai pengukuran kapasitas maksimum queue.
 
 ### Pemulihan Ubuntu-Branch-Test
+<img width="546" height="182" alt="Screenshot 2026-12-21 220300" src="https://github.com/user-attachments/assets/73b31b90-d841-4d1d-8d54-1fc03033b4d2" />
 
 Setelah pengujian multi-client, Ubuntu-Branch-Test dipindahkan kembali ke SW-BRANCH dan dikonfigurasi menggunakan IP statis `10.20.10.251/24`, gateway `10.20.10.1`, serta DNS `10.20.10.1`.
 
 Hasil verifikasi setelah pemulihan:
+<img width="634" height="490" alt="Screenshot 2026-12-21 220223" src="https://github.com/user-attachments/assets/57c33adb-e56b-4b7c-9bce-c1709989f694" />
 
 | Tujuan | Hasil | Packet loss | Average RTT |
 |---|---:|---:|---:|
