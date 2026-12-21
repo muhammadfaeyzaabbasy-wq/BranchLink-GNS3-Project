@@ -59,14 +59,21 @@ GNS3 VM menjalankan perangkat virtual yang membutuhkan backend virtualisasi, ter
 1. Buka GNS3 Desktop.
 2. klik interface Edit -> Preferences. Atau shortcutnya ctrl+shift+p tekan secara bersamaan.
 <img width="373" height="30" alt="image" src="https://github.com/user-attachments/assets/8d709645-f6ee-4f10-8565-a927293d9fc8" />
+
 <img width="307" height="126" alt="image" src="https://github.com/user-attachments/assets/c241bc3d-2d80-4d78-a52f-b081bbed673e" />
-3. Pilih penggunaan GNS3 VM.
+
+4. Pilih penggunaan GNS3 VM.
+
 <img width="125" height="89" alt="image" src="https://github.com/user-attachments/assets/eaf25784-1467-4e31-9270-f7ae212e2712" />
-4. Pilih VMware sebagai virtualization engine.
-5. Jika diperlukan, atur vCPUs sebanyak 2 core, dan RAM sekitar 4096mb, tapi jika PC tidak mempuni atau melebihi 50% dari kebutuhan tersebut, silakan turunkan antara RAM dan CPU menjadi setengah dari target saya.
+
+5. Pilih VMware sebagai virtualization engine.
+6. Jika diperlukan, atur vCPUs sebanyak 2 core, dan RAM sekitar 4096mb, tapi jika PC tidak mempuni atau melebihi 50% dari kebutuhan tersebut, silakan turunkan antara RAM dan CPU menjadi setengah dari target saya.
+
 <img width="892" height="644" alt="image" src="https://github.com/user-attachments/assets/fbc68b34-31ee-47ed-8941-fab3da5926a3" />
-6. Pilih virtual machine GNS3 yang sudah diimpor.
-7. klik Apply, dan OK.
+
+7. Pilih virtual machine GNS3 yang sudah diimpor.
+8. klik Apply, dan OK.
+
 <img width="290" height="56" alt="image" src="https://github.com/user-attachments/assets/42924782-f0de-4832-a89b-ad6210ae2155" />
 
 Note: *Silakan tunggu sampai server VM sinkron dengan GNS3*
