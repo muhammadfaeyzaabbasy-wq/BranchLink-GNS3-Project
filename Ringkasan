@@ -1,6 +1,4 @@
-## Project Overview
-
-### Gambaran Umum
+## Ringkasan Proyek
 
 BranchLink merupakan simulasi jaringan perusahaan dengan dua lokasi operasional yang saling terhubung melalui MikroTik RouterOS. Setiap lokasi memiliki infrastruktur jaringan lokal yang dikelola secara terpisah, tetapi tetap dapat berkomunikasi melalui mekanisme routing yang dikonfigurasi pada masing-masing router.
 
@@ -42,9 +40,7 @@ Beberapa fitur tambahan seperti PPPoE dan VPN dapat dikembangkan setelah impleme
 ### Lingkup dan Batasan
 
 Implementasi proyek ini menggunakan MikroTik CHR versi Free yang berjalan di lingkungan simulasi GNS3. Seluruh pengujian dilakukan menggunakan perangkat virtual yang tersedia tanpa memerlukan perangkat jaringan fisik tambahan.
-
 Terdapat beberapa batasan dalam lingkungan implementasi:
-
 - MikroTik CHR Free memiliki batas throughput 1 Mbps per interface.
 - VPCS digunakan sebagai perangkat klien sehingga tidak merepresentasikan seluruh fungsi komputer desktop.
 - Simulasi jaringan wireless secara langsung tidak termasuk dalam lingkup implementasi utama.
@@ -54,5 +50,4 @@ Terdapat beberapa batasan dalam lingkungan implementasi:
 ### Status Pengembangan
 
 BranchLink dikembangkan secara bertahap. Setiap fitur akan dikonfigurasi, diuji, dan didokumentasikan sebelum dilanjutkan ke tahap berikutnya.
-
-Status implementasi setiap fitur akan diperbarui seiring perkembangan proyek.
+Status implementasi setiap fitur juga akan diperbarui seiring perkembangan proyek.
