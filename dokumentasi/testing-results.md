@@ -139,7 +139,82 @@ Hasil ini tidak dimaksudkan sebagai bukti bahwa seluruh protokol, port, layanan,
 
 Bukti yang tersedia berupa hasil ping dari GUEST1, hasil resolusi nama domain, dan output counter firewall CHR-HQ. Screenshot pengujian tidak tersedia.
 
-## 4. QoS Guest Network
+## 4. Netwatch PPPoE Branch
+
+### Tujuan
+
+Memastikan Netwatch pada CHR-HQ mendeteksi ketika peer PPPoE Branch tidak dapat dijangkau dan mencatat pemulihan setelah koneksi PPPoE diaktifkan kembali. Pengujian ini terpisah dari pengujian perpindahan route failover pada bagian sebelumnya.
+
+### Konfigurasi yang diperiksa
+
+Perintah pada CHR-HQ:
+
+```routeros
+/tool netwatch print detail
+/log print where topics~"netwatch"
+```
+
+Konfigurasi yang terbaca:
+
+| Parameter | Nilai |
+|---|---|
+| Comment | `NETWATCH - Branch PPPoE` |
+| Host | `10.255.1.10` |
+| Type | `simple` |
+| Interval | `10s` |
+| Timeout | `2s` |
+| Status setelah koneksi pulih | `up` |
+
+### Prosedur pengujian terkontrol
+
+Pada CHR-BRANCH, sesi PPPoE dinonaktifkan:
+
+```routeros
+/interface pppoe-client disable PPPOE-HQ
+```
+
+Setelah menunggu lebih dari satu interval pemeriksaan, status dan log diperiksa pada CHR-HQ:
+
+```routeros
+/tool netwatch print detail
+/log print where topics~"netwatch"
+```
+
+Output menunjukkan:
+
+```text
+host=10.255.1.10 type=simple interval=10s timeout=2s status=down
+2026-12-21 20:30:01 netwatch,info event down [ type: simple, host: 10.255.1.10 ]
+```
+
+Sesi PPPoE kemudian diaktifkan kembali pada CHR-BRANCH:
+
+```routeros
+/interface pppoe-client enable PPPOE-HQ
+```
+
+Setelah menunggu sekitar 15 detik, pemeriksaan diulang pada CHR-HQ. Output menunjukkan:
+
+```text
+host=10.255.1.10 type=simple interval=10s timeout=2s status=up
+2026-12-21 20:31:37 netwatch,info event up [ type: simple, host: 10.255.1.10 ]
+```
+
+Log juga memuat riwayat event sebelumnya pada 19:39:42 (`up`), 19:41:58 (`down`), dan 19:45:12 (`up`). Dua event pukul 20:30:01 dan 20:31:37 merupakan hasil pengujian terkontrol yang dilakukan dalam sesi ini.
+
+### Interpretasi dan batas pengujian
+
+**Status: deteksi kondisi down dan pemulihan oleh Netwatch berhasil diverifikasi.**
+
+Netwatch pada CHR-HQ mendeteksi peer `10.255.1.10` tidak terjangkau setelah PPPoE client di CHR-BRANCH dinonaktifkan, lalu mencatat status `up` setelah PPPoE diaktifkan kembali.
+
+Pengujian ini memverifikasi fungsi pemantauan Netwatch. Pengujian ini tidak dengan sendirinya membuktikan perpindahan route failover; perpindahan route dan konektivitas melalui jalur Ethernet cadangan diuji secara terpisah pada bagian failover.
+
+### Bukti tekstual
+
+Bukti berupa output `/tool netwatch print detail`, perintah disable/enable PPPoE client, serta log event `down` dan `up` pada CHR-HQ. Screenshot tidak tersedia.
+
+## 5. QoS Guest Network
 
 ### Tujuan
 
@@ -165,6 +240,36 @@ PCQ Type:
 | PCQ rate | `128k` | `256k` |
 | Classifier | `src-address` | `dst-address` |
 
+### Persiapan dan diagnosis Ubuntu-Guest-Test
+
+Sebelum pengujian throughput, Ubuntu-Guest-Test diperiksa karena percobaan download pertama gagal dengan pesan `curl: (6) Could not resolve host: speed.cloudflare.com`. Pemeriksaan menunjukkan masalahnya bukan pada QoS, melainkan Ubuntu belum memiliki konfigurasi IPv4 dan route:
+
+- `ip route` tidak menampilkan rute.
+- `/etc/resolv.conf` kosong.
+- `ping -c 4 1.1.1.1` menghasilkan `Network is unreachable`.
+- `eth0` berstatus `UP, LOWER_UP`, tetapi hanya memiliki IPv6 link-local.
+- `dhclient -v eth0` menghasilkan `command not found`; `udhcpc`, `dhcpcd`, dan `nmcli` juga tidak ditemukan.
+
+Untuk kebutuhan pengujian saja, Ubuntu-Guest-Test diberi alamat statis di luar DHCP pool Guest:
+
+```bash
+ip addr add 10.10.20.250/24 dev eth0
+ip route add default via 10.10.20.1
+echo "nameserver 10.10.20.1" > /etc/resolv.conf
+```
+
+Verifikasi setelah konfigurasi sementara:
+
+| Pemeriksaan | Hasil |
+|---|---|
+| IPv4 | `10.10.20.250/24` |
+| Default route | `via 10.10.20.1` |
+| Ping gateway | 4/4 berhasil, loss 0%, average RTT 3,570 ms |
+| Ping internet `1.1.1.1` | 4/4 berhasil, loss 0%, average RTT 8,334 ms |
+| Resolusi `speed.cloudflare.com` | Berhasil melalui `getent hosts` |
+
+Percobaan download berikutnya menggunakan IPv4 berhenti dengan `curl: (77) error adding trust anchors from file: /etc/ssl/certs/ca-certificates.crt`. Karena trust store CA pada image Ubuntu tersebut tidak tersedia dengan benar, pengujian sementara dilanjutkan menggunakan opsi `-k` untuk melewati verifikasi sertifikat TLS. Ini hanya workaround untuk lab, bukan rekomendasi penggunaan normal.
+
 ### Pengujian satu klien
 
 Ubuntu-Guest-Test menggunakan alamat IP statis sementara `10.10.20.250/24`, gateway `10.10.20.1`, dan DNS `10.10.20.1`. Alamat tersebut berada di luar rentang DHCP Guest `10.10.20.100-10.10.20.199`.
@@ -188,6 +293,16 @@ Hasil download:
 
 Transfer mencapai batas waktu 60 detik. Ini merupakan batas waktu yang ditentukan pada perintah curl, bukan bukti bahwa koneksi jaringan terputus.
 
+Sebelum dua sampel yang dicatat di bawah, beberapa pengamatan awal juga terekam. Nilai ini adalah rate sesaat dari Simple Queue, bukan hasil throughput rata-rata dari klien:
+
+| Waktu pengamatan | Upload rate | Download rate | Download queued-bytes | Download queued-packets | Download dropped kumulatif | PCQ queues |
+|---|---:|---:|---:|---:|---:|---:|
+| 20:02:48 | 8,4 kbps | 311,9 kbps | 62.819 | 1 | 1.679 | 1/1 |
+| 20:13:07 | 8,4 kbps | 317,6 kbps | 39.580 | 4 | 2.860 | 1/1 |
+| 20:14:51 | 9,2 kbps | 337,7 kbps | 42.580 | 6 | 298 setelah reset counter | 1/1 |
+
+Sampel pukul 20:14:51 diambil setelah perintah reset counter queue dijalankan. Nilai `dropped` pada tabel adalah counter arah download. Perbedaan angka kumulatif sebelum dan sesudah reset perlu dibaca sesuai waktu pengambilan masing-masing sampel. Rate sesaat 311,9, 317,6, dan 337,7 kbps berada di atas nilai `pcq-rate=256k` yang dikonfigurasi, sehingga angka-angka ini tidak boleh dipakai sendirian untuk menyatakan limit PCQ gagal atau berhasil. Pengamatan lanjutan pada dua sampel berikutnya berada di bawah 256 kbps.
+
 Sampel statistik Simple Queue ketika download berlangsung:
 
 | Parameter | Sampel pertama | Sampel berikutnya |
@@ -200,6 +315,8 @@ Sampel statistik Simple Queue ketika download berlangsung:
 | PCQ queues | 1/1 | 1/1 |
 
 Counter dropped merupakan nilai kumulatif. Nilainya bertambah dari 1.974 menjadi 3.374 paket selama pengamatan. Nilai queued-bytes dan queued-packets merupakan kondisi antrean pada saat sampel diambil.
+
+Percobaan awal untuk memakai GUEST1 sebagai klien kedua hanya menghasilkan lima ping ke `1.1.1.1`. Statistik saat itu menunjukkan `pcq-queues=1/1`, sehingga belum membuktikan dua klien aktif. GUEST1 adalah VPCS dan tidak menyediakan `curl`; karena itu, ping tersebut tidak dihitung sebagai pengujian download multi-client. Pengujian dua klien yang valid dilakukan kemudian menggunakan dua Ubuntu test node dengan alamat IP berbeda, sebagaimana dijelaskan di bawah.
 
 ### Pengujian dua klien secara bersamaan
 
