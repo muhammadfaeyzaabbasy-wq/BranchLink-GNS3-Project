@@ -22,7 +22,7 @@ Siapkan komputer host Windows dan koneksi internet untuk mengunduh installer ser
 
 GNS3 VM dijalankan sebagai virtual machine di VMware Workstation Pro.
 
-1. Buka [VIA UPTODOWN]([https://support.broadcom.com](https://vmware-player.en.uptodown.com/windows/download)).
+1. Buka [VIA UPTODOWN](https://vmware-player.en.uptodown.com/windows/download)).
 2. Cari tombol download.
 3. Buka file, atau jika diarsip silakan ekstrak terlebih dahulu.
 4. Jalankan setup layaknya aplikasi normal.
@@ -133,7 +133,7 @@ Jika seluruh pemeriksaan di atas berhasil, lingkungan dasar sudah siap untuk mem
 - [GNS3 VM](https://www.gns3.com/software/download-vm)
 - [MikroTik CHR](https://mikrotik.com/download)
 - [Ubuntu Appliance di GNS3 Marketplace](https://www.gns3.com/marketplace/appliances/ubuntu)
-- [Broadcom Support Portal untuk VMware](https://support.broadcom.com)
+- [VMware](https://vmware-player.en.uptodown.com/windows/download)
 
 ---
 
