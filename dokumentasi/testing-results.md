@@ -301,7 +301,7 @@ Sebelum dua sampel yang dicatat di bawah, beberapa pengamatan awal juga terekam.
 | 20:13:07 | 8,4 kbps | 317,6 kbps | 39.580 | 4 | 2.860 | 1/1 |
 | 20:14:51 | 9,2 kbps | 337,7 kbps | 42.580 | 6 | 298 setelah reset counter | 1/1 |
 
-Sampel pukul 20:14:51 diambil setelah perintah reset counter queue dijalankan. Nilai `dropped` pada tabel adalah counter arah download. Perbedaan angka kumulatif sebelum dan sesudah reset perlu dibaca sesuai waktu pengambilan masing-masing sampel. Rate sesaat 311,9, 317,6, dan 337,7 kbps berada di atas nilai `pcq-rate=256k` yang dikonfigurasi, sehingga angka-angka ini tidak boleh dipakai sendirian untuk menyatakan limit PCQ gagal atau berhasil. Pengamatan lanjutan pada dua sampel berikutnya berada di bawah 256 kbps.
+Sebelum pengukuran ulang tersebut, counter direset pada CHR-HQ dengan perintah:\n\n```routeros\n/queue simple reset-counters QOS-GUEST\n```\n\nSampel pukul 20:14:51 diambil setelah perintah reset counter queue dijalankan. Nilai `dropped` pada tabel adalah counter arah download. Perbedaan angka kumulatif sebelum dan sesudah reset perlu dibaca sesuai waktu pengambilan masing-masing sampel. Rate sesaat 311,9, 317,6, dan 337,7 kbps berada di atas nilai `pcq-rate=256k` yang dikonfigurasi, sehingga angka-angka ini tidak boleh dipakai sendirian untuk menyatakan limit PCQ gagal atau berhasil. Pengamatan lanjutan pada dua sampel berikutnya berada di bawah 256 kbps.
 
 Sampel statistik Simple Queue ketika download berlangsung:
 
