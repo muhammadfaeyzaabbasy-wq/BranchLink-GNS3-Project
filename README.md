@@ -7,9 +7,9 @@ Perkembangan infrastruktur jaringan komputer memungkinkan sebuah perusahaan meng
 
 Maka Dari itu *BranchLink* pada proyek ini akan mensimulasikan bagaimana implementasi jaringan komputer yang dirancang untuk infrastuktur jaringan lewat skenario sebuah perusahaan yang memiliki dua lokasi operasional, yang terdiri atas Kantor Pusat (Head Office), dan kantor cabang (Branch office). Tentu kedua lokasi ini akan memiliki jaringannya masing-masing yang terhubung melalui infrastruktur jaringan berbasis MikroTik RouterOS *(Dalam simulasi GNS3)*.
 
-Dalam simulasi ini, kantor pusat menyediakan beberapa segmen jaringan dengan kebijakan akses yang berbeda, termasuk jaringan karyawan (*Staff Network*) dan jaringan tamu (*Guest Network*). Sementara itu, kantor cabang memiliki jaringan lokal tersendiri yang dapat berkomunikasi dengan jaringan kantor pusat melalui mekanisme routing. Pengelolaan akses antarjaringan, konektivitas internet, serta pembatasan lalu lintas data dilakukan menggunakan fitur-fitur yang tersedia pada MikroTik RouterOS.
+Dalam simulasi ini kantor pusat menyediakan beberapa segmen jaringan dengan kebijakan akses yang berbeda, termasuk jaringan karyawan (*Staff Network*) dan jaringan guest/tamu (*Guest Network*). Sementara itu, kantor cabang memiliki jaringan lokalnya sendiri yang dapat berkomunikasi dengan jaringan kantor pusat melalui mekanisme routing. Pengelolaan akses antarjaringan, konektivitas internet, serta pembatasan lalu lintas data dilakukan menggunakan fitur-fitur yang tersedia pada MikroTik RouterOS.
 
-Proyek ini dikembangkan menggunakan **GNS3** sebagai lingkungan simulasi jaringan, **MikroTik Cloud Hosted Router (CHR)** sebagai perangkat router virtual, dan **WinBox** sebagai antarmuka untuk melakukan konfigurasi serta pengelolaan router. Perangkat Virtual PC Simulator (VPCS) digunakan untuk merepresentasikan komputer klien pada masing-masing jaringan.
+Proyek ini dikembangkan menggunakan software GNS3 sebagai wadah simulasi jaringan utamanya, selain GNS3, saya juga menggunakan **MikroTik Cloud Hosted Router** *(Mikrotik CHR)* sebagai perangkat router virtual, serta WinBox sebagai interface untuk konfigurasi dan pengelolaan router. Perangkat lain seperti Virtual PC Simulator GNS3 (VPCS) juga akan digunakan proyek ini untuk merepresentasikan komputer klien.
 
 ## Tujuan Proyek
 
