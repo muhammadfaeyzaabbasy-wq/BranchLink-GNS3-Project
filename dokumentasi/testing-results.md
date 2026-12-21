@@ -10,23 +10,33 @@ Status hanya diberikan pada perilaku yang benar-benar diverifikasi. Pengujian ya
 
 Memastikan routing antara jaringan HQ dan Branch berjalan, serta klien Guest dapat mengakses internet.
 
+### Perintah pengujian
+
+Perintah yang dijalankan pada masing-masing VPCS:
+
+```text
+PC-Staff> ping 10.20.10.1
+GUEST1> ping 1.1.1.1
+BRANCH1> ping 10.10.10.1
+```
+
 ### Hasil pengujian
 
-| Sumber | Tujuan | Hasil | Status |
-|---|---|---|---|
-| PC-Staff | Gateway Branch (`10.20.10.1`) | 5 ping berhasil | Lulus |
-| GUEST1 | Internet (`1.1.1.1`) | 5 ping berhasil | Lulus |
-| BRANCH1 | Gateway Staff HQ (`10.10.10.1`) | 5 ping berhasil | Lulus |
+| Sumber | Tujuan | Paket diterima | Packet loss | Average RTT hasil perhitungan | Status |
+|---|---|---:|---:|---:|---|
+| PC-Staff | Gateway Branch (`10.20.10.1`) | 5/5 | 0% | 3,361 ms | Lulus |
+| GUEST1 | Internet (`1.1.1.1`) | 5/5 | 0% | 8,554 ms | Lulus |
+| BRANCH1 | Gateway Staff HQ (`10.10.10.1`) | 5/5 | 0% | 7,875 ms | Lulus |
 
-Semua ping menerima balasan. Hasil ini memverifikasi konektivitas antarjaringan HQ-Branch dan akses internet Guest pada saat pengujian.
+Average RTT dihitung dari lima nilai waktu yang tercantum pada output ping asli. Semua ping menerima balasan. Hasil ini memverifikasi konektivitas antarjaringan HQ-Branch dan akses internet Guest pada saat pengujian.
 
 ### Bukti tekstual
 
-Ringkasan hasil ping yang dicatat selama pengujian:
+Output VPCS mencatat lima balasan untuk setiap pengujian. Nilai RTT per paket yang tercantum pada log:
 
-- PC-Staff ke `10.20.10.1`: 5/5 paket diterima.
-- GUEST1 ke `1.1.1.1`: 5/5 paket diterima.
-- BRANCH1 ke `10.10.10.1`: 5/5 paket diterima.
+- PC-Staff: 3,053; 2,638; 4,788; 3,530; 2,795 ms.
+- GUEST1: 13,822; 6,565; 6,222; 7,287; 8,874 ms.
+- BRANCH1: 3,852; 3,065; 26,868; 2,983; 2,605 ms.
 
 ## 2. Failover PPPoE ke Ethernet
 
