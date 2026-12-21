@@ -1,14 +1,14 @@
 ## Ringkasan Proyek
 
-BranchLink adalah simulasi jaringan perusahaan dengan dua lokasi operasional, yaitu Head Office (HQ) dan Branch Office. Keduanya menggunakan MikroTik Cloud Hosted Router (CHR) dengan RouterOS untuk mengelola jaringan lokal, mengatur komunikasi antar-lokasi, dan menyediakan akses ke jaringan eksternal.
+Oke, sebelumnya kita harus sapa akrab nama proyek ini, "BranchLink", sebuah simulasi jaringan perusahaan yang punya dua lokasi operasional. Kita sebut kantor utama, Head Office (HQ). Dan kantor cabang, Branch Office. Keduanya menggunakan MikroTik Cloud Hosted Router (CHR, lisensi *Free*) dan untuk RouterOS yang dilaunch menggunakan Solar-PuTTY untuk mengelola dan mengonfig jaringan lokal, mengatur komunikasi antar-lokasi, dan menyediakan akses ke jaringan eksternal.
 
-Proyek ini awalnya dirancang sebagai latihan penerapan materi MikroTik MTCNA. Setelah proses konfigurasi dan pengujian dilakukan di GNS3, BranchLink berkembang menjadi simulasi jaringan multi-lokasi yang mencakup segmentasi jaringan, DHCP, routing, firewall, NAT, pembatasan bandwidth, PPPoE, serta pemantauan jaringan.
+Sebenernya ini awalnya dirancang sebagai latihan penerapan materi MikroTik MTCNA, dan gak sejauh dari sebatas "Kerjain Tugas". Nah, tapi, Setelah proses konfigurasi dan pengujian di GNS3, BranchLink kukembangkan menjadi simulasi jaringan multi-lokasi yang mencakup segmentasi jaringan, DHCP, routing, firewall, NAT, pembatasan bandwidth, PPPoE, serta pemantauan jaringan.
 
 ### Gambaran Jaringan
 
-Secara sederhana, HQ menjadi pusat jaringan. Di lokasi ini terdapat dua segmen LAN dengan kebijakan akses yang berbeda, yaitu Staff Network dan Guest Network. Branch Office memiliki satu segmen LAN sendiri. Kedua router terhubung melalui jaringan transit Ethernet dan juga menggunakan koneksi PPPoE sebagai jalur utama komunikasi antar-lokasi.
+Secara sederhana, kantor pusat atau kita bisa sebut "HQ" akan menjadi pusat jaringan. Di lokasi ini terdapat dua segmen LAN dengan kebijakan akses yang berbeda, yaitu Staff Network dan Guest Network. Branch Office memiliki satu segmen LAN sendiri. Kedua router terhubung melalui jaringan transit Ethernet dan juga menggunakan koneksi PPPoE sebagai jalur utama komunikasi antar-lokasi.
 
-Berikut pembagian jaringan yang digunakan:
+Ini pembagian jaringannya:
 
 | Lokasi / Segmen | Network | Gateway / Alamat |
 |---|---|---|
@@ -18,24 +18,25 @@ Berikut pembagian jaringan yang digunakan:
 | Transit Ethernet | 10.255.0.0/30 | HQ: 10.255.0.1, Branch: 10.255.0.2 |
 | PPPoE Link | 10.255.1.0/24 | HQ: 10.255.1.1, Branch: 10.255.1.10 |
 
-Alamat WAN pada HQ diperoleh secara dinamis dari node GNS3 NAT. HQ bertindak sebagai jalur keluar menuju internet untuk jaringan internal, termasuk jaringan Branch.
+Note: *Alamat WAN pada HQ diperoleh secara dinamis dari node GNS3 NAT. HQ bertindak sebagai jalur keluar menuju internet untuk jaringan internal, termasuk jaringan Branch.*
 
 ### Komponen dan Lingkungan
 
-Simulasi dibangun menggunakan GNS3 dan dijalankan melalui GNS3 VM. Perangkat yang digunakan terdiri atas:
+Simulasi dibangun menggunakan GNS3 dan dijalankan melalui GNS3 VM yang dijalankan menggunakan VMware Workstation Pro 17.
+Ini List perangkat yang digunakan:
 
-| Komponen | Jumlah | Fungsi |
+| Node/Komponen | Jumlah | Fungsi |
 |---|---:|---|
-| MikroTik CHR | 2 | Router HQ dan Branch yang menjalankan RouterOS. |
+| MikroTik CHR | 2 | Router utama HQ dan Branch yang menjalankan RouterOS. |
 | Ethernet Switch | 2 | Menghubungkan perangkat dalam segmen LAN Guest dan Branch. |
 | VPCS | 5 | Klien virtual untuk menguji layanan dan konektivitas jaringan. |
 | Ubuntu Docker | 2 | Perangkat tambahan untuk pengujian dari sisi jaringan Guest dan Branch. |
 | GNS3 NAT | 1 | Menyediakan konektivitas ke jaringan eksternal. |
 
-Lingkungan perangkat lunak yang digunakan:
+Lingkungan perangkat lunak yang digunakan selama proyek:
 - GNS3 2.2.63 dan GNS3 VM 2.2.63.
 - VMware Workstation Pro 17.
-- MikroTik RouterOS 7.24.8.
+- MikroTik RouterOS 7.24.8. (Lewat console GNS3)
 - WinBox 4.5.
 
 ### Fitur yang Diimplementasikan
@@ -57,9 +58,9 @@ Berikut fitur yang sudah dikonfigurasi dan diuji selama pengerjaan proyek:
 
 ### Pengujian
 
-Setiap fitur tidak hanya dikonfigurasi, tetapi juga diperiksa melalui pengujian dari router maupun perangkat klien.
+Setiap fitur tidak hanya dikonfigurasi, tetapi juga diperiksa, dan di troubleshoot (jika tidak semestinya) melalui pengujian dari router maupun perangkat klien.
 
-Beberapa hasil pengujian yang sudah diperoleh:
+Hasil pengujian yang sudah diperoleh (Will be updated):
 - Klien Staff, Guest, dan Branch mendapatkan alamat IP melalui DHCP.
 - Klien pada ketiga segmen dapat mengakses internet dan melakukan resolusi DNS.
 - Komunikasi antara jaringan HQ dan Branch berjalan melalui koneksi PPPoE.
@@ -68,13 +69,13 @@ Beberapa hasil pengujian yang sudah diperoleh:
 - Pembatasan bandwidth Guest melalui Simple Queue dan PCQ menghasilkan antrean serta packet drop ketika trafik melampaui batas yang ditentukan.
 - Netwatch dapat mendeteksi perubahan status koneksi PPPoE peer.
 
-Pengujian failover di atas dilakukan dengan memutus sesi PPPoE, bukan dengan memutus kabel atau menonaktifkan interface fisik. Karena itu, hasilnya membuktikan perpindahan jalur ketika koneksi PPPoE gagal, bukan seluruh kemungkinan kegagalan link.
+Pengujian failover di atas dilakukan dengan memutus sesi PPPoE, bukan memutus kabel atau menonaktifkan interface fisik. Karena itu, hasilnya membuktikan perpindahan jalur ketika koneksi PPPoE yang gagal, bukan seluruh kemungkinan kegagalan link.
 
 ### Lingkup dan Batasan
 
 BranchLink berjalan pada MikroTik CHR versi Free di lingkungan virtual GNS3. Ada beberapa batasan yang perlu diperhatikan saat membaca hasil simulasi:
-- MikroTik CHR Free memiliki batas throughput 1 Mbps per interface.
-- VPCS digunakan untuk merepresentasikan sebagian fungsi klien jaringan, bukan komputer desktop dengan seluruh layanan sistem operasi.
+- MikroTik CHR Free memiliki batas throughput 1 Mbps per interface. *Sumber: https://manual.mikrotik.com/docs/getting-started/installation-and-upgrade/install/chr-installation/*
+- VPCS digunakan untuk merepresentasikan sebagian fungsi klien jaringan, bukan komputer/desktop dengan segala layanan sistem operasinya.
 - Ubuntu Docker digunakan sebagai perangkat tambahan untuk pengujian, bukan sebagai server produksi.
 - Koneksi internet bergantung pada node NAT dan lingkungan host yang menjalankan GNS3.
 - Failover yang diuji mencakup kegagalan sesi PPPoE dengan jalur transit Ethernet sebagai cadangan. Failover akibat kegagalan fisik interface belum diuji.
@@ -86,6 +87,6 @@ Repository ini menyimpan dokumentasi dan konfigurasi yang berkaitan dengan imple
 - `CHR-HQ-PUBLIC.rsc`: export konfigurasi router Head Office.
 - `CHR-BRANCH-PUBLIC.rsc`: export konfigurasi router Branch.
 
-Kedua file tersebut merupakan export konfigurasi untuk dokumentasi dan referensi. Saat digunakan pada perangkat lain, periksa kembali nama interface dan sesuaikan parameter yang bergantung pada lingkungan GNS3 masing-masing.
+Kedua file ini merupakan export konfigurasi untuk dokumentasi dan referensi. Saat digunakan pada perangkat lain, periksa kembali nama interface dan sesuaikan parameter yang bergantung pada lingkungan GNS3 masing-masing.
 
-Untuk gambaran awal dan latar belakang proyek, silakan baca `README.md`. Ringkasan ini berfokus pada kondisi implementasi dan hasil yang sudah dicapai setelah proses konfigurasi serta pengujian selesai.
+Untuk gambaran awal dan latar belakang proyek, silakan baca `README.md`. Ringkasan ini lebih berfokus pada kondisi implementasi dan hasil yang sudah dicapai setelah proses konfigurasi serta pengujian selesai.
