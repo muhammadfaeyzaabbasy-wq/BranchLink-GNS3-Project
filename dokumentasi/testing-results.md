@@ -28,7 +28,12 @@ BRANCH1> ping 10.10.10.1
 ### Hasil pengujian
 <img width="560" height="202" alt="Screenshot 2026-12-21 193755" src="https://github.com/user-attachments/assets/b73d9c6e-4d5e-4729-bb33-f9f8adac5fe9" />
 
+
+
 <img width="407" height="139" alt="Screenshot 2026-12-21 193829" src="https://github.com/user-attachments/assets/9cf57c9c-b22a-4b78-920e-f78b6a2e0559" />
+
+
+
 
 <img width="422" height="142" alt="Screenshot 2026-12-21 193841" src="https://github.com/user-attachments/assets/148c8175-f1f0-4215-94f3-491742d906e3" />
 
@@ -118,7 +123,10 @@ Bukti yang dicatat berupa perintah disable/enable PPPoE, output tabel routing, s
 Memastikan jaringan Guest tidak bisa menjangkau endpoint pada jaringan Staff dan Branch yang diuji, tetapi tetap bisa mengakses internet dan layanan DNS.
 
 ### Perangkat dan alamat pengujian
-*Bukti pengujian*: <img width="298" height="181" alt="Screenshot 2026-12-21 194813" src="https://github.com/user-attachments/assets/5db98e62-1896-4966-a87f-e2fe388cc1d5" />
+
+*Bukti pengujian*: 
+
+<img width="298" height="181" alt="Screenshot 2026-12-21 194813" src="https://github.com/user-attachments/assets/5db98e62-1896-4966-a87f-e2fe388cc1d5" />
 
 
 | Perangkat | IP Address | Gateway |
@@ -130,6 +138,8 @@ Memastikan jaringan Guest tidak bisa menjangkau endpoint pada jaringan Staff dan
 ### Hasil pengujian konektivitas
 
 Pengujian saya lakukan dari GUEST1:
+
+
 <img width="431" height="380" alt="Screenshot 2026-12-21 194920" src="https://github.com/user-attachments/assets/7f48fb26-f7f8-4907-90cd-224e10fd92f3" />
 
 | Tujuan | Hasil | Status |
@@ -141,6 +151,8 @@ Pengujian saya lakukan dari GUEST1:
 ### Verifikasi counter firewall
 
 Setelah pengujian ping selesai, counter pada CHR-HQ menunjukkan hasil berikut:
+
+
 <img width="516" height="799" alt="Screenshot 2026-12-21 195039" src="https://github.com/user-attachments/assets/f9c83003-e5c6-45b7-bbdc-a00645f55d0b" />
 
 Perhatikan pada:
@@ -155,6 +167,8 @@ Counter tersebut sesuai dengan trafik pengujian: lima paket menuju Staff dan lim
 ### Pengujian DNS Guest
 
 Dari GUEST1, perintah `ping google.com` berhasil me-resolve nama domain menjadi `74.125.24.100`. Lima paket ping ke alamat hasil resolusi juga menerima balasan.
+
+
 <img width="457" height="127" alt="Screenshot 2026-12-21 195123" src="https://github.com/user-attachments/assets/b2157b73-1382-4b10-8ffb-10f0a3acfa35" />
 
 ### Interpretasi dan batas pengujian
@@ -276,8 +290,12 @@ PCQ Type:
 <img width="1072" height="96" alt="image" src="https://github.com/user-attachments/assets/7431072f-858e-4bc0-a678-fea0c8e1ae4a" />
 
 Sebelum pengujian throughput, saya memeriksa Ubuntu-Guest-Test karena percobaan download pertama gagal dengan pesan `curl: (6) Could not resolve host: speed.cloudflare.com`. Dari pemeriksaan, masalahnya ternyata bukan pada QoS, melainkan Ubuntu belum memiliki konfigurasi IPv4 dan route:
+
+
 <img width="364" height="46" alt="Screenshot 2026-12-21 214854" src="https://github.com/user-attachments/assets/361eeeeb-c1c6-41b3-b52b-c29d36917e9d" />
+
 <img width="342" height="49" alt="Screenshot 2026-12-21 214940" src="https://github.com/user-attachments/assets/a7e46a5e-b3ef-4c54-8676-e022de05ee01" />
+
 <img width="327" height="31" alt="Screenshot 2026-12-21 214920" src="https://github.com/user-attachments/assets/83cdf62b-3a2b-46dc-828a-7ba6cfeb71d4" />
 
 - `ip route` tidak menampilkan rute.
@@ -296,6 +314,8 @@ echo "nameserver 10.10.20.1" > /etc/resolv.conf
 ```
 
 Verifikasi setelah konfigurasi sementara:
+
+
 <img width="460" height="351" alt="Screenshot 2026-12-21 200851" src="https://github.com/user-attachments/assets/cec95031-eb11-4802-90da-0108ab145d68" />
 
 | Pemeriksaan | Hasil |
@@ -443,6 +463,8 @@ Kecepatan server tujuan, kondisi jaringan, dan batas throughput CHR Free dapat m
 Setelah pengujian multi-client, Ubuntu-Branch-Test dipindahkan kembali ke SW-BRANCH dan dikonfigurasi menggunakan IP statis `10.20.10.251/24`, gateway `10.20.10.1`, serta DNS `10.20.10.1`.
 
 Hasil verifikasi setelah pemulihan:
+
+
 <img width="634" height="490" alt="Screenshot 2026-12-21 220223" src="https://github.com/user-attachments/assets/57c33adb-e56b-4b7c-9bce-c1709989f694" />
 
 | Tujuan | Hasil | Packet loss | Average RTT |
