@@ -1,19 +1,19 @@
 # Firewall Policy
 
-Dokumen ini menjelaskan kebijakan firewall yang diterapkan pada CHR-HQ dan CHR-BRANCH. Aturan firewall digunakan untuk membatasi akses ke router, mengatur komunikasi antarsegmen, dan menentukan trafik yang boleh diteruskan ke jaringan lain.
+Di dokumen **Firewall Policy** ini saya akan menjelaskan kebijakan firewall yang sudah diterapkan pada CHR-HQ dan CHR-BRANCH. Nah, aturan firewall ini dipakai untuk mengatur siapa boleh mengakses router, jaringan mana yang boleh saling berkomunikasi, dan trafik mana yang boleh diteruskan ke jaringan lain.
 
-BranchLink menggunakan dua chain utama pada `/ip firewall filter`:
+Pada proyek ini, firewall BranchLink menggunakan dua chain utama di `/ip firewall filter`:
 
-- `input` memeriksa paket yang tujuannya adalah router itu sendiri, misalnya akses DNS, ICMP, DHCP, dan WinBox.
-- `forward` memeriksa paket yang melewati router menuju jaringan lain, misalnya komunikasi Staff ke Branch atau akses klien ke internet.
+- Chain `input` memeriksa paket yang tujuannya adalah router itu sendiri. Contohnya akses DNS, ICMP, DHCP, dan WinBox.
+- Chain `forward` memeriksa paket yang melewati router menuju jaringan lain. Contohnya komunikasi dari Staff ke Branch atau akses klien ke internet.
 
-Urutan rule berpengaruh terhadap hasil pemeriksaan. RouterOS memproses rule dari atas ke bawah dan menjalankan tindakan pada rule yang pertama kali cocok.
+Jadi, urutan rule perlu diperhatikan. RouterOS memproses rule dari atas ke bawah, lalu menjalankan tindakan pada rule yang paling pertama cocok.
 
 ## 1. Kebijakan Firewall CHR-HQ
 
 ### Chain Input
 
-CHR-HQ menerima beberapa jenis akses yang memang diperlukan oleh jaringan internal dan pengelolaan router.
+Pada CHR-HQ, saya mengizinkan beberapa jenis akses yang memang diperlukan oleh jaringan internal dan untuk pengelolaan router.
 
 | Kebijakan | Sumber / Tujuan | Protokol atau Port | Tindakan |
 |---|---|---|---|
@@ -33,11 +33,11 @@ CHR-HQ menerima beberapa jenis akses yang memang diperlukan oleh jaringan intern
 | Guest ke alamat lokal PPPoE HQ | Sumber `10.10.20.0/24`, tujuan `10.255.1.1` | Semua | Drop |
 | Trafik lainnya | Semua sumber yang tidak cocok dengan rule sebelumnya | Semua | Drop |
 
-Rule `INPUT - Block Guest to PPPoE Local` ditempatkan sebelum rule accept lainnya. Tujuannya mencegah jaringan Guest mengakses alamat lokal PPPoE HQ, yaitu `10.255.1.1`.
+Rule `INPUT - Block Guest to PPPoE Local` saya tempatkan sebelum rule accept lainnya. Tujuannya sederhana: supaya jaringan Guest tidak bisa mengakses alamat lokal PPPoE HQ, yaitu `10.255.1.1`.
 
-Guest tetap diizinkan mengirim ICMP ke alamat router HQ dan menggunakan DNS router. Jadi, pembatasan ini bukan berarti Guest kehilangan seluruh akses ke router. Akses yang dibatasi secara khusus adalah akses Guest ke alamat lokal PPPoE tersebut.
+Guest tetap boleh mengirim ICMP ke alamat router HQ dan menggunakan DNS router. Jadi, bukan berarti Guest kehilangan seluruh akses ke router. Pembatasan ini hanya ditujukan khusus untuk akses Guest ke alamat lokal PPPoE tersebut.
 
-Akses WinBox dari GNS3 VM digunakan untuk administrasi selama pengembangan dan pengujian. Rule ini dibatasi berdasarkan alamat sumber dan tujuan, bukan dibuka untuk seluruh jaringan WAN.
+Akses WinBox dari GNS3 VM dipakai untuk administrasi saat pengembangan dan pengujian. Rule-nya dibatasi berdasarkan alamat sumber dan tujuan, jadi tidak dibuka untuk seluruh jaringan WAN.
 
 ### Chain Forward
 
@@ -59,9 +59,9 @@ Akses WinBox dari GNS3 VM digunakan untuk administrasi selama pengembangan dan p
 | WinBox GNS3 VM ke Branch | Sumber `192.168.122.1` | Tujuan `10.255.1.10`, TCP 8291 | Accept |
 | Trafik lainnya | Semua sumber yang tidak cocok dengan rule sebelumnya | Semua | Drop |
 
-Rule Guest ke jaringan internal ditempatkan sebelum rule yang mengizinkan akses internet. Dengan urutan tersebut, trafik Guest menuju subnet internal yang dibatasi akan di-drop, sedangkan trafik Guest yang keluar melalui WAN-HQ tetap dapat diteruskan.
+Saya menempatkan rule Guest ke jaringan internal sebelum rule yang mengizinkan akses internet. Dengan urutan seperti ini, trafik Guest menuju subnet internal yang dibatasi akan di-drop, tetapi trafik Guest yang keluar melalui WAN-HQ tetap bisa diteruskan.
 
-Rule WinBox menuju Branch diperlukan karena koneksi administrasi dari GNS3 VM melewati CHR-HQ sebelum mencapai alamat PPPoE Branch.
+Rule WinBox menuju Branch diperlukan karena koneksi administrasi dari GNS3 VM melewati CHR-HQ terlebih dahulu sebelum mencapai alamat PPPoE Branch.
 
 ## 2. Kebijakan Firewall CHR-BRANCH
 
@@ -80,7 +80,7 @@ Rule WinBox menuju Branch diperlukan karena koneksi administrasi dari GNS3 VM me
 | WinBox GNS3 VM | Sumber `192.168.122.1`, tujuan `10.255.1.10` | TCP 8291 | Accept |
 | Trafik lainnya | Semua sumber yang tidak cocok dengan rule sebelumnya | Semua | Drop |
 
-Akses WinBox ke Branch dibatasi pada alamat peer PPPoE `10.255.1.10` dan sumber GNS3 VM `192.168.122.1`. Rule ini mendukung pengelolaan router melalui SSH tunnel yang dibuat dari komputer host ke GNS3 VM.
+Akses WinBox ke Branch dibatasi pada alamat peer PPPoE `10.255.1.10` dan sumber GNS3 VM `192.168.122.1`. Jadi, pengelolaan router tetap bisa dilakukan melalui SSH tunnel dari komputer host ke GNS3 VM, tetapi tidak dibuka secara bebas.
 
 ### Chain Forward
 
@@ -96,7 +96,7 @@ Akses WinBox ke Branch dibatasi pada alamat peer PPPoE `10.255.1.10` dan sumber 
 | Branch melalui jalur Ethernet | `10.20.10.0/24` | Keluar melalui HQ-UPLINK | Accept |
 | Trafik lainnya | Semua sumber yang tidak cocok dengan rule sebelumnya | Semua | Drop |
 
-Rule Branch ke Internet melalui PPPoE mengizinkan trafik LAN Branch keluar melalui sesi PPPoE. Rule berikutnya mengizinkan trafik Branch melalui interface HQ-UPLINK sebagai jalur cadangan ketika routing menggunakan transit Ethernet.
+Rule Branch ke Internet melalui PPPoE mengizinkan trafik LAN Branch keluar melalui sesi PPPoE. Nah, rule berikutnya digunakan sebagai jalur cadangan, yaitu mengizinkan trafik Branch melalui interface HQ-UPLINK ketika routing memakai transit Ethernet.
 
 ## 3. NAT pada CHR-HQ
 
@@ -106,13 +106,13 @@ CHR-HQ menjalankan satu rule source NAT:
 |---|---|---|---|
 | srcnat | masquerade | WAN-HQ | Mengubah alamat sumber trafik internal saat keluar menuju jaringan eksternal. |
 
-Masquerade diterapkan pada trafik yang keluar melalui WAN-HQ. Dengan demikian, jaringan Staff, Guest, dan Branch dapat menggunakan koneksi eksternal melalui HQ tanpa memerlukan alamat publik pada masing-masing klien.
+Masquerade diterapkan pada trafik yang keluar melalui WAN-HQ. Dengan cara ini, jaringan Staff, Guest, dan Branch bisa menggunakan koneksi eksternal melalui HQ tanpa perlu alamat publik tersendiri pada masing-masing klien.
 
-CHR-BRANCH tidak menjalankan rule NAT. Trafik Branch diteruskan ke HQ, lalu menggunakan NAT masquerade yang ada pada CHR-HQ.
+Untuk CHR-BRANCH, saya tidak menambahkan rule NAT. Trafik Branch diteruskan ke HQ, lalu menggunakan NAT masquerade yang sudah ada pada CHR-HQ.
 
 ## 4. Kebijakan Akses Antarsegmen
 
-Ringkasan kebijakan akses yang diterapkan:
+Untuk ringkasnya, kebijakan akses yang diterapkan pada proyek ini adalah sebagai berikut:
 
 | Sumber | Tujuan | Kebijakan |
 |---|---|---|
@@ -128,11 +128,11 @@ Ringkasan kebijakan akses yang diterapkan:
 | Guest | Alamat lokal PPPoE HQ | Diblokir |
 | Branch LAN | Internet | Diizinkan melalui PPPoE atau jalur Ethernet cadangan |
 
-Kebijakan Guest Isolation membatasi akses Guest menuju jaringan internal, tetapi tidak memutus akses internet dan DNS. Perlu dibedakan antara akses ke router dan akses yang melewati router: paket menuju alamat router diperiksa pada chain input, sedangkan paket menuju perangkat atau jaringan lain diperiksa pada chain forward.
+Kebijakan Guest Isolation membatasi akses Guest menuju jaringan internal, tetapi tidak memutus akses internet dan DNS. Nah, yang perlu dibedakan di sini adalah akses ke router dan akses yang melewati router: paket menuju alamat router diperiksa pada chain input, sedangkan paket menuju perangkat atau jaringan lain diperiksa pada chain forward.
 
 ## 5. Hasil Pengujian yang Terkait
 
-Pengujian firewall dilakukan dari klien dan router untuk memeriksa apakah rule menghasilkan perilaku yang diharapkan.
+Pengujian firewall dilakukan dari klien dan router untuk memastikan apakah rule menghasilkan perilaku yang memang diharapkan.
 
 - Klien Guest tidak dapat mengakses endpoint Staff.
 - Klien Guest tidak dapat mengakses gateway Branch.
@@ -141,11 +141,11 @@ Pengujian firewall dilakukan dari klien dan router untuk memeriksa apakah rule m
 - Guest tetap dapat mengakses internet dan melakukan resolusi DNS.
 - Counter pada rule drop Guest ke alamat lokal PPPoE HQ bertambah saat pengujian, menunjukkan rule tersebut menerima paket yang sesuai.
 
-Ping Guest ke alamat gateway HQ `10.10.20.1` dapat berhasil karena ICMP dari subnet Guest memang diizinkan pada chain input. Hal tersebut tidak berarti Guest dapat mengakses jaringan Staff atau Branch.
+Ping Guest ke alamat gateway HQ `10.10.20.1` bisa berhasil karena ICMP dari subnet Guest memang diizinkan pada chain input. Tapi, hasil ini tidak berarti Guest bisa mengakses jaringan Staff atau Branch.
 
 ## 6. Catatan dan Batasan
 
-- Rule WinBox dari GNS3 VM merupakan akses administrasi untuk lingkungan simulasi. Jika topologi dipindahkan, alamat sumber dan tujuan pada rule tersebut perlu disesuaikan atau rule dihapus jika tidak diperlukan.
+- Rule WinBox dari GNS3 VM merupakan akses administrasi khusus untuk lingkungan simulasi. Jika topologi dipindahkan, alamat sumber dan tujuannya perlu disesuaikan atau rule-nya dihapus jika sudah tidak diperlukan.
 - Kebijakan firewall yang didokumentasikan adalah rule yang terdapat pada export konfigurasi publik BranchLink.
 - Dokumen ini merangkum fungsi dan cakupan rule, bukan panduan lengkap untuk membangun firewall dari konfigurasi kosong.
 - Sebelum menerapkan export pada jaringan lain, periksa kembali interface, alamat IP, dan kebutuhan akses administrasi.
