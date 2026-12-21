@@ -5,7 +5,8 @@
 
 ## Pendahuluan
 
-*BACKSTORY:* Halo, dan selamat datang di repository GitHub saya, Faeyza Abbasy. Mungkin sebagian yang bisa akses ini ke publik akan bertanya kenapa saya mencantumkan nama dan kelas saya di atas... Yap, karena sebenarnya ini adalah bagian dari tugas sekolah, dan kalau anda melihat ini, saya commit repo ini di kelas 10. Awalnya juga saya tidak akan buat repo ini sebegini niatnya (Awalnya cuma mau taruh konfigurasi, beres). Tapi, karena saya melihat ada potensi ini dijadikan portofolio pribadi, dan publik juga bisa akses, ya kenapa enggak sekalian dibuat rapi.
+BACKSTORY singkat.
+Halo, dan selamat datang di repository GitHub saya, Faeyza Abbasy. Mungkin sebagian yang bisa akses ini ke publik akan bertanya kenapa saya mencantumkan nama dan kelas saya di atas... Yap, karena sebenarnya ini adalah bagian dari tugas sekolah, dan kalau anda melihat ini, saya commit repo ini di kelas 10. Awalnya juga saya tidak akan buat repo ini sebegini niatnya (Awalnya cuma mau taruh konfigurasi, beres). Tapi, karena saya melihat ada potensi ini dijadikan portofolio pribadi, dan publik juga bisa akses, ya kenapa enggak sekalian dibuat rapi.
 
 Ini adalah file README, jadi saya taruh isinya untuk pendahuluan proyek ini. Jadi, ini **Pendahuluan** yang sebenarnya:
 
