@@ -83,7 +83,7 @@ BranchLink berjalan pada MikroTik CHR versi Free di lingkungan virtual GNS3. Ada
 
 ### File dalam Repository
 
-Repository ini menyimpan dokumentasi dan konfigurasi yang berkaitan dengan implementasi BranchLink. File konfigurasi router tersedia dalam folder `configs/`:
+Repository ini menyimpan dokumentasi dan konfigurasi yang berkaitan dengan implementasi BranchLink. File konfigurasi router tersedia dalam folder `konfigurasi/`:
 - `CHR-HQ-PUBLIC.rsc`: export konfigurasi router Head Office.
 - `CHR-BRANCH-PUBLIC.rsc`: export konfigurasi router Branch.
 
