@@ -1,6 +1,6 @@
 # Panduan Instalasi dari 0
 
-Dokumen ini menjelaskan persiapan lingkungan untuk menjalankan GNS3 dan perangkat virtual yang digunakan dalam proyek BranchLink. Panduan dibatasi pada instalasi aplikasi, penyiapan GNS3 VM, serta penambahan image MikroTik CHR. Konfigurasi jaringan BranchLink dibahas pada dokumen lain.
+Ini adalah panduan instalasi setup yang akan digunakan pada proyek ini. Jadi, silakan ikuti panduan yang tersedia.
 
 ## 1. Perangkat dan software yang dibutuhkan
 
@@ -10,7 +10,7 @@ Siapkan komputer host Windows dan koneksi internet untuk mengunduh installer ser
 |---|---|---|
 | GNS3 Desktop | 2.2.63 | [GNS3 Software Download](https://www.gns3.com/software/download) |
 | GNS3 VM | 2.2.63 | [GNS3 VM Download](https://www.gns3.com/software/download-vm) |
-| VMware Workstation Pro | 17 | [Broadcom Support Portal](https://support.broadcom.com) |
+| VMware Workstation Pro | 17 | [VIA UPTODOWN]([https://support.broadcom.com](https://vmware-player.en.uptodown.com/windows/download)) |
 | MikroTik CHR | RouterOS 7.24.8 | [MikroTik CHR Download](https://mikrotik.com/download) |
 | Ubuntu untuk referensi appliance | Tidak ditetapkan | [GNS3 Ubuntu Appliance](https://www.gns3.com/marketplace/appliances/ubuntu) |
 
@@ -22,11 +22,11 @@ Siapkan komputer host Windows dan koneksi internet untuk mengunduh installer ser
 
 GNS3 VM dijalankan sebagai virtual machine di VMware Workstation Pro.
 
-1. Buka [Broadcom Support Portal](https://support.broadcom.com) dan masuk atau buat akun Broadcom jika diminta.
-2. Cari halaman unduhan VMware Workstation Pro untuk Windows.
-3. Unduh installer yang sesuai dengan sistem operasi host.
-4. Jalankan installer dan ikuti petunjuk instalasi.
-5. Selesaikan instalasi, kemudian buka VMware Workstation Pro untuk memastikan aplikasi dapat dijalankan.
+1. Buka [VIA UPTODOWN]([https://support.broadcom.com](https://vmware-player.en.uptodown.com/windows/download)).
+2. Cari tombol download.
+3. Buka file, atau jika diarsip silakan ekstrak terlebih dahulu.
+4. Jalankan setup layaknya aplikasi normal.
+5. Jika ada wizard tambahan, silakan selesaikan (Atau cari tutor YouTube).
 
 Pada proyek BranchLink, lingkungan yang digunakan adalah VMware Workstation Pro 17.
 
@@ -49,18 +49,30 @@ GNS3 VM menjalankan perangkat virtual yang membutuhkan backend virtualisasi, ter
 2. Pilih paket GNS3 VM yang sesuai dengan versi GNS3 Desktop dan VMware yang digunakan.
 3. Unduh paket untuk VMware.
 4. Jika berkas unduhan berbentuk arsip, ekstrak terlebih dahulu ke folder yang mudah ditemukan.
-5. Di VMware Workstation Pro, buka atau impor file virtual machine GNS3 sesuai format paket yang disediakan.
+5. Di beranda dan menu sangat awal Workstation Pro 17, klik *Open a Virtual Machine* atau yang tengah pada gambar berikut:
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/52698bbd-565e-45e0-a29a-20b0e3284def" />
 6. Periksa pengaturan CPU dan RAM GNS3 VM sebelum menjalankannya. Alokasikan sumber daya sesuai kapasitas komputer host dan jumlah perangkat yang akan disimulasikan.
 7. Nyalakan GNS3 VM dan tunggu hingga proses boot selesai.
 
 ### Hubungkan GNS3 Desktop ke GNS3 VM
 
 1. Buka GNS3 Desktop.
-2. Jalankan wizard konfigurasi server jika muncul.
+2. klik interface Edit -> Preferences. Atau shortcutnya ctrl+shift+p tekan secara bersamaan.
+<img width="373" height="30" alt="image" src="https://github.com/user-attachments/assets/8d709645-f6ee-4f10-8565-a927293d9fc8" />
+<img width="307" height="126" alt="image" src="https://github.com/user-attachments/assets/c241bc3d-2d80-4d78-a52f-b081bbed673e" />
 3. Pilih penggunaan GNS3 VM.
+<img width="125" height="89" alt="image" src="https://github.com/user-attachments/assets/eaf25784-1467-4e31-9270-f7ae212e2712" />
 4. Pilih VMware sebagai virtualization engine.
-5. Pilih virtual machine GNS3 yang sudah diimpor.
-6. Selesaikan wizard dan tunggu sampai status GNS3 VM terdeteksi aktif.
+5. Jika diperlukan, atur vCPUs sebanyak 2 core, dan RAM sekitar 4096mb, tapi jika PC tidak mempuni atau melebihi 50% dari kebutuhan tersebut, silakan turunkan antara RAM dan CPU menjadi setengah dari target saya.
+<img width="892" height="644" alt="image" src="https://github.com/user-attachments/assets/fbc68b34-31ee-47ed-8941-fab3da5926a3" />
+6. Pilih virtual machine GNS3 yang sudah diimpor.
+7. klik Apply, dan OK.
+<img width="290" height="56" alt="image" src="https://github.com/user-attachments/assets/42924782-f0de-4832-a89b-ad6210ae2155" />
+
+Note: *Silakan tunggu sampai server VM sinkron dengan GNS3*
+
+Jika sudah terkonek dengan VM, biasanya di bagian Server Summary di tab bagian kanan, di bawah nama perangkat, ada GNS3 VM yang aktif ditandai dengan dot berwarna hijau!
+<img width="401" height="900" alt="image" src="https://github.com/user-attachments/assets/82e58106-91de-460d-8d32-e7dc3d572967" />
 
 Pastikan versi GNS3 Desktop dan GNS3 VM cocok. Pada lingkungan proyek ini, keduanya menggunakan versi 2.2.63.
 
@@ -71,7 +83,7 @@ CHR (Cloud Hosted Router) adalah image RouterOS yang digunakan sebagai router vi
 1. Buka [halaman unduhan MikroTik](https://mikrotik.com/download).
 2. Cari bagian **Cloud Hosted Router (CHR)**.
 3. Pilih versi RouterOS yang akan digunakan. Proyek BranchLink menggunakan RouterOS 7.24.8.
-4. Pilih format image yang sesuai untuk QEMU/GNS3. Untuk penggunaan QEMU, siapkan image disk CHR dalam format yang didukung GNS3, misalnya QCOW2.
+4. Pilih format image yang sesuai untuk QEMU/GNS3. Untuk penggunaan QEMU, siapkan image disk CHR dalam format yang didukung GNS3, misalnya saya menggunakan RAW Disk, yang mempunyai ekstensi .img.
 5. Unduh dan ekstrak arsip jika image masih berada di dalam arsip.
 6. Simpan image di folder yang mudah ditemukan.
 
@@ -81,10 +93,16 @@ CHR (Cloud Hosted Router) adalah image RouterOS yang digunakan sebagai router vi
 2. Buka menu **Edit > Preferences**.
 3. Masuk ke bagian **QEMU VMs**.
 4. Tambahkan QEMU virtual machine baru dan beri nama yang mudah dikenali, misalnya `MikroTik CHR`.
-5. Atur jenis dan kapasitas perangkat sesuai kebutuhan simulasi.
-6. Pilih image CHR yang sudah diunduh.
-7. Selesaikan wizard dan pastikan template CHR muncul pada daftar perangkat.
-8. Uji dengan menambahkan satu node CHR ke project kosong, lalu nyalakan node dan pastikan console RouterOS dapat dibuka.
+5. Jika disuruh pilih local atau GNS3 VM, pilih GNS3 VM.
+6. Pastikan QEMU Binary-nya adalah: *qemu-system-x86_64*.
+7. Pilih image CHR yang sudah diunduh.
+8. Selesaikan wizard dan pastikan template CHR muncul pada daftar perangkat.
+9. Setelah selesai, jangan langsung pakai, tapi konfigurasi lagi. Klik template MikroTik CHR yang baru saja kita buat.
+10. Klik tab edit.
+11. Di General Settings, atur vCPUs menjadi 2, atau jika tidak kuat, 1 juga cukup.
+12. Pergi ke tab network, ganti *Type* menjadi Paravirtualized Network I/o (virtio-net-pci)
+13. Klik OK.
+14. Apply, lalu OK.
 
 Nama menu atau urutan wizard dapat sedikit berbeda menurut versi GNS3. Jangan mengubah konfigurasi jaringan BranchLink pada tahap instalasi dasar ini.
 
@@ -119,4 +137,9 @@ Jika seluruh pemeriksaan di atas berhasil, lingkungan dasar sudah siap untuk mem
 
 ---
 
-**Batas panduan:** Dokumen ini hanya mencakup instalasi dan persiapan lingkungan. Pembuatan topologi BranchLink, konfigurasi interface, IP addressing, DHCP, routing, PPPoE, firewall, NAT, QoS, serta pengujian jaringan tidak termasuk dalam panduan ini.
+**Batas panduan:** Dokumen ini hanya mencakup setup-ing, dan dasar instalasi, bukan masuk ke konfigurasi. Saya sebenarnya ingin untuk melakukan panduan konfigurasi dari nol, tapi karena keterbatasan waktu dan tenaga, serta demi kesehatan mental saya sendiri (Jokes BTW), saya memilih untuk tidak melakukan commit apapun terhadap panduan tersebut. Tapi, ini tidak menutup kemungkinan di masa depan untuk saya bisa melakukan commit panduan konfigurasi dari nol sampai beres.
+
+Terimakasih atas pengertiannya.
+
+BTW, jika pusing dengan arahan di atas, konsultasikan dengan orang berpengalaman atau AI yang bisa diajak ngobrol. Silakan cocokan arahan, dan kirim screenshot kebingungannya dengan orang atau AI-nya dan kirim prompt "Aku bingung di bagian ini, panduan mengatakan "A", tapi aku tidak tahu yang mana/bagaimana."
+
