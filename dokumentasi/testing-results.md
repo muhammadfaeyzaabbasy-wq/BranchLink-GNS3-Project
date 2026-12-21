@@ -1,18 +1,23 @@
 # Testing Results
 
-Dokumen ini mencatat hasil pengujian BranchLink berdasarkan output terminal, konfigurasi RouterOS, statistik queue, dan log yang tersedia dalam catatan sesi pengujian. Bukti disajikan sebagai kutipan output CLI dan ringkasan hasil. Screenshot tidak dijadikan prasyarat dan tidak dicantumkan sebagai file bukti apabila memang tidak tersimpan.
+Selamat datang di dokumen **Testing Results**. Di sini saya mencatat hasil pengujian BranchLink berdasarkan output terminal, konfigurasi RouterOS, statistik queue, dan log yang tersedia selama sesi pengujian.
 
-Status hanya diberikan pada perilaku yang benar-benar diverifikasi. Pengujian yang memiliki batasan dijelaskan pada bagian terkait.
+Sebagian bukti disajikan sebagai kutipan output CLI dan ringkasan hasil. Nah, screenshot tidak dijadikan syarat utama atau dicantumkan sebagai bukti jika memang tidak tersimpan, jadi anda akan melihat beberapa part hanya dijelaskan melalui result nya saja, sementara lainnya punya bukti screenshot.
+
+"Lho, kenapa kok setengah-setengah?"
+yaa, jawabannya karena command sebanyak itu susah dicari  bro, config sambil ss satu-satu makan banyak waktu menurut saya, jadi.. Maklumkan.
+
+Status hanya saya berikan untuk perilaku yang benar-benar sudah diverifikasi. Kalau pengujian memiliki batasan tertentu, akan dijelaskan pada bagian yang terkait.
 
 ## 1. Konektivitas Antarjaringan dan Internet
 
 ### Tujuan
 
-Memastikan routing antara jaringan HQ dan Branch berjalan, serta klien Guest dapat mengakses internet.
+Memastikan routing antar-jaringan HQ dan Branch berjalan, serta klien Guest bisa mengakses internet.
 
 ### Perintah pengujian
 
-Perintah yang dijalankan pada masing-masing VPCS:
+Perintah yang saya jalankan pada masing-masing VPCS adalah sebagai berikut:
 
 ```text
 PC-Staff> ping 10.20.10.1
@@ -33,11 +38,11 @@ BRANCH1> ping 10.10.10.1
 | GUEST1 | Internet (`1.1.1.1`) | 5/5 | 0% | 8,554 ms | Lulus |
 | BRANCH1 | Gateway Staff HQ (`10.10.10.1`) | 5/5 | 0% | 7,875 ms | Lulus |
 
-Average RTT dihitung dari lima nilai waktu yang tercantum pada output ping asli. Semua ping menerima balasan. Hasil ini memverifikasi konektivitas antarjaringan HQ-Branch dan akses internet Guest pada saat pengujian.
+Average RTT dihitung dari lima nilai waktu yang tercantum pada output ping asli. Semua ping menerima balasan. Jadi, hasil ini sudah memverifikasi konektivitas antar-jaringan HQ-Branch dan akses internet Guest pada saat pengujian.
 
 ### Bukti tekstual
 
-Output VPCS mencatat lima balasan untuk setiap pengujian. Nilai RTT per paket yang tercantum pada log:
+Output VPCS mencatat lima balasan untuk setiap pengujian. Nilai RTT per paket yang tercantum pada log adalah sebagai berikut:
 
 - PC-Staff: 3,053; 2,638; 4,788; 3,530; 2,795 ms.
 - GUEST1: 13,822; 6,565; 6,222; 7,287; 8,874 ms.
@@ -47,16 +52,16 @@ Output VPCS mencatat lima balasan untuk setiap pengujian. Nilai RTT per paket ya
 
 ### Tujuan
 
-Memastikan koneksi Branch tetap berjalan melalui jalur Ethernet ketika koneksi PPPoE sebagai jalur utama tidak tersedia, lalu kembali menggunakan PPPoE setelah koneksi dipulihkan.
+Memastikan koneksi Branch tetap berjalan melalui jalur Ethernet saat jalur utama PPPoE tidak tersedia, lalu kembali menggunakan PPPoE setelah koneksi dipulihkan.
 
 ### Kondisi awal
 <img width="968" height="359" alt="Screenshot 2026-12-21 194137" src="https://github.com/user-attachments/assets/594850fb-4eee-4535-9729-a911c5faacd6" />
 
-Pada CHR-BRANCH, interface PPPoE client `PPPOE-HQ` berstatus `R - RUNNING`. Route PPPoE menuju default route, jaringan Staff HQ, dan jaringan Guest HQ aktif dengan distance `1`. Route Ethernet melalui `10.255.0.1` tersedia dengan distance `5` sebagai jalur cadangan.
+Pada CHR-BRANCH, interface PPPoE client `PPPOE-HQ` berstatus `R - RUNNING`. Route PPPoE menuju default route, jaringan Staff HQ, dan jaringan Guest HQ aktif dengan distance `1`. Nah, route Ethernet melalui `10.255.0.1` tersedia dengan distance `5` sebagai jalur cadangan.
 
 ### Prosedur pengujian
 
-PPPoE client dinonaktifkan secara administratif pada CHR-BRANCH:
+Untuk pengujian ini, PPPoE client dinonaktifkan secara administratif pada CHR-BRANCH:
 
 ```routeros
 /interface pppoe-client disable PPPOE-HQ
@@ -64,7 +69,7 @@ PPPoE client dinonaktifkan secara administratif pada CHR-BRANCH:
 ```
 <img width="526" height="301" alt="Screenshot 2026-12-21 194405" src="https://github.com/user-attachments/assets/5d590ca7-55fa-4922-b2f6-826fd57a9b1b" />
 
-Setelah route Ethernet menjadi aktif, konektivitas diuji dari CHR-BRANCH:
+Setelah route Ethernet menjadi aktif, saya menguji konektivitas dari CHR-BRANCH:
 
 ```routeros
 /ping 10.255.0.1 count=5
@@ -73,7 +78,7 @@ Setelah route Ethernet menjadi aktif, konektivitas diuji dari CHR-BRANCH:
 ```
 <img width="669" height="423" alt="Screenshot 2026-12-21 194448" src="https://github.com/user-attachments/assets/f8ff2c3d-50be-4b13-8307-9d66d25dc7ce" />
 
-Setelah pengujian jalur cadangan, PPPoE diaktifkan kembali:
+Setelah pengujian jalur cadangan selesai, PPPoE saya aktifkan kembali:
 
 ```routeros
 /interface pppoe-client enable PPPOE-HQ
@@ -90,17 +95,17 @@ Setelah pengujian jalur cadangan, PPPoE diaktifkan kembali:
 | HQ Staff Gateway (`10.10.10.1`) | 5/5 | 0% | 1,626 ms |
 | Internet (`1.1.1.1`) | 5/5 | 0% | 6,689 ms |
 
-Ketika PPPoE dinonaktifkan, route Ethernet dengan distance `5` menjadi aktif. Ketiga tujuan berhasil dijangkau tanpa packet loss.
+Ketika PPPoE dinonaktifkan, route Ethernet dengan distance `5` menjadi aktif. Ketiga tujuan berhasil dijangkau tanpa packet loss. Jadi, jalur cadangan sudah terbukti bisa dipakai untuk komunikasi tersebut.
 
 ### Pemulihan jalur utama
 
-Setelah PPPoE diaktifkan kembali, `PPPOE-HQ` kembali berstatus `R - RUNNING`. Route PPPoE dengan distance `1` kembali aktif, sedangkan route Ethernet dengan distance `5` kembali menjadi cadangan.
+Setelah PPPoE diaktifkan kembali, `PPPOE-HQ` kembali berstatus `R - RUNNING`. Route PPPoE dengan distance `1` kembali aktif, sedangkan route Ethernet dengan distance `5` kembali menjadi jalur cadangan.
 
 ### Interpretasi dan batas pengujian
 
 **Status: failover route berhasil diuji.**
 
-Pengujian dilakukan dengan menonaktifkan PPPoE client secara administratif. Pengujian ini memverifikasi perpindahan route ketika sesi PPPoE tidak tersedia, bukan simulasi putusnya kabel atau kegagalan fisik interface.
+Pengujian ini dilakukan dengan menonaktifkan PPPoE client secara administratif. Dengan cara itu, saya bisa memverifikasi perpindahan route saat sesi PPPoE tidak tersedia. Pengujian ini bukan simulasi putusnya kabel atau kegagalan fisik interface.
 
 ### Bukti tekstual
 
@@ -110,10 +115,10 @@ Bukti yang dicatat berupa perintah disable/enable PPPoE, output tabel routing, s
 
 ### Tujuan
 
-Memastikan jaringan Guest tidak dapat menjangkau endpoint pada jaringan Staff dan Branch yang diuji, tetapi tetap dapat mengakses internet dan layanan DNS.
+Memastikan jaringan Guest tidak bisa menjangkau endpoint pada jaringan Staff dan Branch yang diuji, tetapi tetap bisa mengakses internet dan layanan DNS.
 
 ### Perangkat dan alamat pengujian
-*Bukti selamat*: <img width="298" height="181" alt="Screenshot 2026-12-21 194813" src="https://github.com/user-attachments/assets/5db98e62-1896-4966-a87f-e2fe388cc1d5" />
+*Bukti pengujian*: <img width="298" height="181" alt="Screenshot 2026-12-21 194813" src="https://github.com/user-attachments/assets/5db98e62-1896-4966-a87f-e2fe388cc1d5" />
 
 
 | Perangkat | IP Address | Gateway |
@@ -124,7 +129,7 @@ Memastikan jaringan Guest tidak dapat menjangkau endpoint pada jaringan Staff da
 
 ### Hasil pengujian konektivitas
 
-Pengujian dilakukan dari GUEST1:
+Pengujian saya lakukan dari GUEST1:
 <img width="431" height="380" alt="Screenshot 2026-12-21 194920" src="https://github.com/user-attachments/assets/7f48fb26-f7f8-4907-90cd-224e10fd92f3" />
 
 | Tujuan | Hasil | Status |
@@ -135,7 +140,7 @@ Pengujian dilakukan dari GUEST1:
 
 ### Verifikasi counter firewall
 
-Setelah pengujian ping, counter pada CHR-HQ menunjukkan:
+Setelah pengujian ping selesai, counter pada CHR-HQ menunjukkan hasil berikut:
 <img width="516" height="799" alt="Screenshot 2026-12-21 195039" src="https://github.com/user-attachments/assets/f9c83003-e5c6-45b7-bbdc-a00645f55d0b" />
 
 Perhatikan pada:
@@ -145,7 +150,7 @@ Perhatikan pada:
 | `FORWARD - Block Guest to Branch` | 5 | 420 |
 | `FORWARD - Guest to Internet` | 10 | 840 |
 
-Counter tersebut sesuai dengan trafik pengujian: lima paket menuju Staff dan lima paket menuju Branch dijatuhkan oleh rule firewall, sedangkan trafik ICMP Guest menuju internet diterima.
+Counter tersebut sesuai dengan trafik pengujian: lima paket menuju Staff dan lima paket menuju Branch dijatuhkan oleh rule firewall, sedangkan trafik ICMP Guest menuju internet tetap diterima.
 
 ### Pengujian DNS Guest
 
@@ -156,19 +161,19 @@ Dari GUEST1, perintah `ping google.com` berhasil me-resolve nama domain menjadi 
 
 **Status: kebijakan Guest Isolation pada endpoint yang diuji berjalan sesuai rancangan.**
 
-Pengujian membuktikan bahwa GUEST1 tidak mendapat respons ICMP dari endpoint Staff dan Branch yang dituju, serta counter rule pemblokiran bertambah sesuai jumlah paket uji. Guest tetap dapat mengakses internet dan melakukan resolusi DNS.
+Pengujian ini membuktikan bahwa GUEST1 tidak mendapat respons ICMP dari endpoint Staff dan Branch yang dituju, serta counter rule pemblokiran bertambah sesuai jumlah paket uji. Nah, Guest tetap bisa mengakses internet dan melakukan resolusi DNS.
 
-Hasil ini tidak dimaksudkan sebagai bukti bahwa seluruh protokol, port, layanan, atau semua perangkat internal telah diuji.
+Hasil ini tidak dimaksudkan sebagai bukti bahwa seluruh protokol, port, layanan, atau semua perangkat internal sudah diuji.
 
 ### Bukti tekstual
 
-Bukti yang tersedia berupa hasil ping dari GUEST1, hasil resolusi nama domain, dan output counter firewall CHR-HQ. Screenshot pengujian tidak tersedia.
+Bukti yang tersedia berupa hasil ping dari GUEST1, hasil resolusi nama domain, dan output counter firewall CHR-HQ. Screenshot pengujian untuk bagian ini tidak tersedia.
 
 ## 4. Netwatch PPPoE Branch
 
 ### Tujuan
 
-Memastikan Netwatch pada CHR-HQ mendeteksi ketika peer PPPoE Branch tidak dapat dijangkau dan mencatat pemulihan setelah koneksi PPPoE diaktifkan kembali. Pengujian ini terpisah dari pengujian perpindahan route failover pada bagian sebelumnya.
+Memastikan Netwatch pada CHR-HQ bisa mendeteksi ketika peer PPPoE Branch tidak dapat dijangkau dan mencatat pemulihan setelah koneksi PPPoE diaktifkan kembali. Pengujian ini memang terpisah dari pengujian perpindahan route failover pada bagian sebelumnya.
 
 ### Konfigurasi yang diperiksa
 
@@ -192,13 +197,13 @@ Konfigurasi yang terbaca:
 
 ### Prosedur pengujian terkontrol
 
-Pada CHR-BRANCH, sesi PPPoE dinonaktifkan:
+Pada CHR-BRANCH, saya menonaktifkan sesi PPPoE sebagai berikut:
 
 ```routeros
 /interface pppoe-client disable PPPOE-HQ
 ```
 
-Setelah menunggu lebih dari satu interval pemeriksaan, status dan log diperiksa pada CHR-HQ:
+Setelah menunggu lebih dari satu interval pemeriksaan, saya memeriksa status dan log pada CHR-HQ:
 
 ```routeros
 /tool netwatch print detail
@@ -212,7 +217,7 @@ host=10.255.1.10 type=simple interval=10s timeout=2s status=down
 2026-12-21 20:30:01 netwatch,info event down [ type: simple, host: 10.255.1.10 ]
 ```
 
-Sesi PPPoE kemudian diaktifkan kembali pada CHR-BRANCH:
+Sesi PPPoE kemudian saya aktifkan kembali pada CHR-BRANCH:
 
 ```routeros
 /interface pppoe-client enable PPPOE-HQ
@@ -231,9 +236,9 @@ Log juga memuat riwayat event sebelumnya pada 19:39:42 (`up`), 19:41:58 (`down`)
 
 **Status: deteksi kondisi down dan pemulihan oleh Netwatch berhasil diverifikasi.**
 
-Netwatch pada CHR-HQ mendeteksi peer `10.255.1.10` tidak terjangkau setelah PPPoE client di CHR-BRANCH dinonaktifkan, lalu mencatat status `up` setelah PPPoE diaktifkan kembali.
+Netwatch pada CHR-HQ mendeteksi peer `10.255.1.10` tidak terjangkau setelah PPPoE client di CHR-BRANCH dinonaktifkan. Setelah PPPoE diaktifkan kembali, Netwatch mencatat status `up`.
 
-Pengujian ini memverifikasi fungsi pemantauan Netwatch. Pengujian ini tidak dengan sendirinya membuktikan perpindahan route failover; perpindahan route dan konektivitas melalui jalur Ethernet cadangan diuji secara terpisah pada bagian failover.
+Pengujian ini memverifikasi fungsi pemantauan Netwatch. Namun, pengujian ini tidak dengan sendirinya membuktikan perpindahan route failover. Perpindahan route dan konektivitas melalui jalur Ethernet cadangan sudah diuji secara terpisah pada bagian failover.
 
 ### Bukti tekstual
 
@@ -243,7 +248,7 @@ Bukti berupa output `/tool netwatch print detail`, perintah disable/enable PPPoE
 
 ### Tujuan
 
-Memastikan trafik dari jaringan Guest (`10.10.20.0/24`) diproses oleh Simple Queue dan mengamati perilaku PCQ ketika satu atau lebih klien menghasilkan trafik download.
+Memastikan trafik dari jaringan Guest (`10.10.20.0/24`) diproses oleh Simple Queue dan mengamati perilaku PCQ saat satu atau lebih klien menghasilkan trafik download.
 
 ### Konfigurasi yang diuji
 
@@ -270,7 +275,7 @@ PCQ Type:
 ### Persiapan dan diagnosis Ubuntu-Guest-Test
 <img width="1072" height="96" alt="image" src="https://github.com/user-attachments/assets/7431072f-858e-4bc0-a678-fea0c8e1ae4a" />
 
-Sebelum pengujian throughput, Ubuntu-Guest-Test diperiksa karena percobaan download pertama gagal dengan pesan `curl: (6) Could not resolve host: speed.cloudflare.com`. Pemeriksaan menunjukkan masalahnya bukan pada QoS, melainkan Ubuntu belum memiliki konfigurasi IPv4 dan route:
+Sebelum pengujian throughput, saya memeriksa Ubuntu-Guest-Test karena percobaan download pertama gagal dengan pesan `curl: (6) Could not resolve host: speed.cloudflare.com`. Dari pemeriksaan, masalahnya ternyata bukan pada QoS, melainkan Ubuntu belum memiliki konfigurasi IPv4 dan route:
 <img width="364" height="46" alt="Screenshot 2026-12-21 214854" src="https://github.com/user-attachments/assets/361eeeeb-c1c6-41b3-b52b-c29d36917e9d" />
 <img width="342" height="49" alt="Screenshot 2026-12-21 214940" src="https://github.com/user-attachments/assets/a7e46a5e-b3ef-4c54-8676-e022de05ee01" />
 <img width="327" height="31" alt="Screenshot 2026-12-21 214920" src="https://github.com/user-attachments/assets/83cdf62b-3a2b-46dc-828a-7ba6cfeb71d4" />
@@ -281,7 +286,7 @@ Sebelum pengujian throughput, Ubuntu-Guest-Test diperiksa karena percobaan downl
 - `eth0` berstatus `UP, LOWER_UP`, tetapi hanya memiliki IPv6 link-local.
 - `dhclient -v eth0` menghasilkan `command not found`; `udhcpc`, `dhcpcd`, dan `nmcli` juga tidak ditemukan.
 
-Untuk kebutuhan pengujian saja, Ubuntu-Guest-Test diberi alamat statis di luar DHCP pool Guest:
+Nah, untuk kebutuhan pengujian saja, Ubuntu-Guest-Test saya beri alamat statis di luar DHCP pool Guest:
 <img width="576" height="136" alt="Screenshot 2026-12-21 200802" src="https://github.com/user-attachments/assets/7e416dc6-d331-4d99-bdee-be17bb687c56" />
 
 ```bash
@@ -303,7 +308,7 @@ Verifikasi setelah konfigurasi sementara:
 
 <img width="1074" height="107" alt="Screenshot 2026-12-21 215206" src="https://github.com/user-attachments/assets/6cc99283-d4e1-4a4f-9704-cf2bb023ff88" />
 
-Percobaan download berikutnya menggunakan IPv4 berhenti dengan `curl: (77) error adding trust anchors from file: /etc/ssl/certs/ca-certificates.crt`. Karena trust store CA pada image Ubuntu tersebut tidak tersedia dengan benar, pengujian sementara dilanjutkan menggunakan opsi `-k` untuk melewati verifikasi sertifikat TLS. Ini hanya workaround untuk lab, bukan rekomendasi penggunaan normal.
+Percobaan download berikutnya menggunakan IPv4 berhenti dengan `curl: (77) error adding trust anchors from file: /etc/ssl/certs/ca-certificates.crt`. Karena trust store CA pada image Ubuntu tersebut tidak tersedia dengan benar, pengujian sementara saya lanjutkan menggunakan opsi `-k` untuk melewati verifikasi sertifikat TLS. Ini cuma workaround untuk lab dan bukan rekomendasi untuk penggunaan normal.
 
 ### Pengujian satu klien
 
@@ -315,7 +320,7 @@ Download dijalankan menggunakan:
 curl -4 -k -L --max-time 60 -o /dev/null -w "Download: %{size_download} bytes\\nSpeed: %{speed_download} bytes/sec\\nTime: %{time_total} sec\\n" "https://speed.cloudflare.com/__down?bytes=50000000"
 ```
 
-Opsi `-k` digunakan hanya untuk pengujian ini karena trust store sertifikat CA pada Ubuntu-Guest-Test menghasilkan error. Opsi tersebut menonaktifkan verifikasi sertifikat TLS, sehingga tidak disarankan untuk penggunaan normal.
+Opsi `-k` saya gunakan hanya untuk pengujian ini karena trust store sertifikat CA pada Ubuntu-Guest-Test menghasilkan error. Opsi tersebut menonaktifkan verifikasi sertifikat TLS, jadi tidak disarankan untuk penggunaan normal.
 
 Hasil download:
 <img width="1076" height="156" alt="Screenshot 2026-12-21 215337" src="https://github.com/user-attachments/assets/d8d63247-3cb5-47f1-8f9d-f3a381327bda" />
@@ -327,9 +332,9 @@ Hasil download:
 | Kecepatan dalam bit | sekitar 149,4 kbit/s |
 | Durasi | 60,03 detik |
 
-Transfer mencapai batas waktu 60 detik. Ini merupakan batas waktu yang ditentukan pada perintah curl, bukan bukti bahwa koneksi jaringan terputus.
+Transfer mencapai batas waktu 60 detik. Nah, ini memang batas waktu yang ditentukan pada perintah curl, bukan bukti bahwa koneksi jaringan terputus.
 
-Sebelum dua sampel yang dicatat di bawah, beberapa pengamatan awal juga terekam. Nilai ini adalah rate sesaat dari Simple Queue, bukan hasil throughput rata-rata dari klien:
+Sebelum dua sampel yang dicatat di bawah ini, saya juga merekam beberapa pengamatan awal. Nilai berikut adalah rate sesaat dari Simple Queue, bukan hasil throughput rata-rata dari klien:
 
 | Waktu pengamatan | Upload rate | Download rate | Download queued-bytes | Download queued-packets | Download dropped kumulatif | PCQ queues |
 |---|---:|---:|---:|---:|---:|---:|
@@ -337,7 +342,15 @@ Sebelum dua sampel yang dicatat di bawah, beberapa pengamatan awal juga terekam.
 | 20:13:07 | 8,4 kbps | 317,6 kbps | 39.580 | 4 | 2.860 | 1/1 |
 | 20:14:51 | 9,2 kbps | 337,7 kbps | 42.580 | 6 | 298 setelah reset counter | 1/1 |
 
-Sebelum pengukuran ulang tersebut, counter direset pada CHR-HQ dengan perintah:\n\n```routeros\n/queue simple reset-counters QOS-GUEST\n```\n\nSampel pukul 20:14:51 diambil setelah perintah reset counter queue dijalankan. Nilai `dropped` pada tabel adalah counter arah download. Perbedaan angka kumulatif sebelum dan sesudah reset perlu dibaca sesuai waktu pengambilan masing-masing sampel. Rate sesaat 311,9, 317,6, dan 337,7 kbps berada di atas nilai `pcq-rate=256k` yang dikonfigurasi, sehingga angka-angka ini tidak boleh dipakai sendirian untuk menyatakan limit PCQ gagal atau berhasil. Pengamatan lanjutan pada dua sampel berikutnya berada di bawah 256 kbps.
+Sebelum pengukuran ulang, saya mereset counter pada CHR-HQ dengan perintah:
+
+```routeros
+/queue simple reset-counters QOS-GUEST
+```
+
+Sampel pukul 20:14:51 diambil setelah perintah reset counter queue dijalankan. Nilai `dropped` pada tabel adalah counter arah download.
+
+Perbedaan angka kumulatif sebelum dan sesudah reset perlu dibaca sesuai waktu pengambilan masing-masing sampel. Rate sesaat 311,9, 317,6, dan 337,7 kbps berada di atas nilai `pcq-rate=256k` yang dikonfigurasi, jadi angka-angka itu tidak boleh dipakai sendirian untuk menyatakan limit PCQ berhasil atau gagal. Nah, pengamatan lanjutan pada dua sampel berikutnya ternyata berada di bawah 256 kbps.
 
 Sampel statistik Simple Queue ketika download berlangsung:
 
@@ -352,7 +365,7 @@ Sampel statistik Simple Queue ketika download berlangsung:
 
 Counter dropped merupakan nilai kumulatif. Nilainya bertambah dari 1.974 menjadi 3.374 paket selama pengamatan. Nilai queued-bytes dan queued-packets merupakan kondisi antrean pada saat sampel diambil.
 
-Percobaan awal untuk memakai GUEST1 sebagai klien kedua hanya menghasilkan lima ping ke `1.1.1.1`. Statistik saat itu menunjukkan `pcq-queues=1/1`, sehingga belum membuktikan dua klien aktif. GUEST1 adalah VPCS dan tidak menyediakan `curl`; karena itu, ping tersebut tidak dihitung sebagai pengujian download multi-client. Pengujian dua klien yang valid dilakukan kemudian menggunakan dua Ubuntu test node dengan alamat IP berbeda, sebagaimana dijelaskan di bawah.
+Percobaan awal untuk memakai GUEST1 sebagai klien kedua hanya menghasilkan lima ping ke `1.1.1.1`. Statistik saat itu menunjukkan `pcq-queues=1/1`, jadi belum membuktikan bahwa dua klien benar-benar aktif. GUEST1 adalah VPCS dan tidak menyediakan `curl`, karena itu ping tersebut tidak saya hitung sebagai pengujian download multi-client. Pengujian dua klien yang valid dilakukan kemudian menggunakan dua Ubuntu test node dengan alamat IP berbeda, seperti dijelaskan di bawah.
 
 ### Pengujian dua klien secara bersamaan
 
@@ -389,7 +402,7 @@ Hasil curl masing-masing klien:
 | Ubuntu-Branch-Test (`10.10.20.251`) | 819.200 bytes | 13.643 bytes/sec (sekitar 109,1 kbit/s) | 60,041 detik |
 | Ubuntu-Guest-Test (`10.10.20.250`) | 704.494 bytes | 11.741 bytes/sec (sekitar 93,9 kbit/s) | 60,002 detik |
 
-Kedua proses mencapai batas waktu 60 detik yang ditentukan pada perintah curl. Keduanya berhasil menerima sebagian data selama pengujian. Kecepatan terukur relatif berdekatan, tetapi hasil ini tidak cukup untuk menyatakan pembagian bandwidth benar-benar adil atau sama besar.
+Kedua proses mencapai batas waktu 60 detik yang ditentukan pada perintah curl. Keduanya berhasil menerima sebagian data selama pengujian. Kecepatan yang terukur memang relatif berdekatan, tetapi hasil ini belum cukup untuk menyatakan pembagian bandwidth benar-benar adil atau sama besar.
 
 ### Verifikasi konfigurasi dan statistik akhir
 
@@ -409,7 +422,7 @@ Hasil konfigurasi menunjukkan:
 - `PCQ-GUEST-UP` menggunakan `pcq-rate=128k` dan classifier `src-address`.
 - `PCQ-GUEST-DOWN` menggunakan `pcq-rate=256k` dan classifier `dst-address`.
 
-Setelah trafik berhenti, statistik akhir menunjukkan `rate=0bps/0bps` dan `pcq-queues=0/0`. Ini sesuai dengan tidak adanya klien yang sedang menghasilkan trafik pada saat statistik tersebut dibaca. Counter dropped akhir bersifat kumulatif dan tidak dapat dianggap seluruhnya berasal dari satu sesi pengujian.
+Setelah trafik berhenti, statistik akhir menunjukkan `rate=0bps/0bps` dan `pcq-queues=0/0`. Ini sesuai dengan kondisi saat tidak ada klien yang sedang menghasilkan trafik. Counter dropped akhir bersifat kumulatif dan tidak bisa dianggap seluruhnya berasal dari satu sesi pengujian.
 
 ### Interpretasi dan batas pengujian
 
