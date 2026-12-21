@@ -1,0 +1,114 @@
+# Testing Results
+
+Dokumen ini mencatat hasil pengujian fitur BranchLink berdasarkan pengujian yang benar-benar dijalankan. Hasil yang belum diuji tidak dinyatakan berhasil.
+
+## 1. QoS Guest Network
+
+### Tujuan
+
+Memastikan trafik dari jaringan Guest (`10.10.20.0/24`) diproses oleh Simple Queue dan melihat perilaku antrean ketika klien melakukan download.
+
+### Konfigurasi yang diuji
+
+Simple Queue pada CHR-HQ:
+
+| Parameter | Nilai |
+|---|---|
+| Name | `QOS-GUEST` |
+| Target | `10.10.20.0/24` |
+| Queue upload | `PCQ-GUEST-UP` |
+| Queue download | `PCQ-GUEST-DOWN` |
+| Max-limit upload/download | `256k/512k` |
+
+PCQ Type:
+
+| Parameter | Upload | Download |
+|---|---:|---:|
+| Name | `PCQ-GUEST-UP` | `PCQ-GUEST-DOWN` |
+| PCQ rate | `128k` | `256k` |
+| Classifier | `src-address` | `dst-address` |
+
+### Perangkat dan alamat pengujian
+
+| Perangkat | Alamat IP | Peran |
+|---|---|---|
+| Ubuntu-Guest-Test | `10.10.20.250/24` | Klien yang menghasilkan trafik download |
+| CHR-HQ, Guest Gateway | `10.10.20.1` | Router dan pemroses queue |
+
+Ubuntu-Guest-Test menggunakan alamat IP statis sementara `10.10.20.250/24`, gateway `10.10.20.1`, dan DNS `10.10.20.1`. Alamat tersebut berada di luar rentang DHCP Guest `10.10.20.100-10.10.20.199`.
+
+### Prosedur pengujian
+
+1. Pastikan Ubuntu-Guest-Test dapat mencapai gateway `10.10.20.1`.
+2. Pastikan konektivitas internet tersedia dengan melakukan ping ke `1.1.1.1`.
+3. Reset counter queue menggunakan:
+
+   ```routeros
+   /queue simple reset-counters QOS-GUEST
+   ```
+
+4. Jalankan download dari Ubuntu-Guest-Test:
+
+   ```bash
+   curl -4 -k -L --max-time 60 -o /dev/null -w "\\nDownloaded: %{size_download} bytes\\nSpeed: %{speed_download} bytes/sec\\nTime: %{time_total} sec\\n" "https://speed.cloudflare.com/__down?bytes=50000000"
+   ```
+
+5. Saat download berlangsung, amati statistik queue pada CHR-HQ:
+
+   ```routeros
+   /queue simple print stats interval=1
+   ```
+
+6. Ambil kembali statistik setelah pengamatan berlangsung.
+
+Opsi `-k` digunakan hanya untuk pengujian ini karena trust store sertifikat CA pada Ubuntu-Guest-Test menghasilkan error. Opsi tersebut menonaktifkan verifikasi sertifikat TLS, sehingga tidak disarankan untuk penggunaan normal.
+
+### Hasil pengujian
+
+Hasil download dari Ubuntu-Guest-Test:
+
+| Parameter | Hasil |
+|---|---:|
+| Data diterima | 1.121.483 bytes |
+| Kecepatan rata-rata | 18.681 bytes/sec |
+| Durasi | 60,03 detik |
+
+Transfer mencapai batas waktu 60 detik. Kecepatan rata-rata tersebut setara dengan sekitar 149,4 kbit/s berdasarkan konversi desimal.
+
+Sampel statistik Simple Queue ketika download berlangsung:
+
+| Parameter | Sampel pertama | Sampel berikutnya |
+|---|---:|---:|
+| Upload rate | 5,8 kbps | 6,2 kbps |
+| Download rate | 215,6 kbps | 228,3 kbps |
+| Download queued-bytes | 93.519 | 60.325 |
+| Download queued-packets | 2 | 8 |
+| Download dropped | 1.974 | 3.374 |
+| PCQ queues | 1/1 | 1/1 |
+
+Counter dropped merupakan nilai kumulatif. Nilainya bertambah dari 1.974 menjadi 3.374 paket selama pengamatan. Nilai queued-bytes dan queued-packets merupakan kondisi antrean pada saat sampel diambil.
+
+### Interpretasi
+
+- Simple Queue `QOS-GUEST` menerima dan memproses trafik dari jaringan Guest.
+- Rate download yang teramati adalah 215,6 kbps dan 228,3 kbps. Keduanya berada di bawah nilai PCQ download `256k`.
+- Queue menunjukkan paket yang sedang menunggu dan paket yang dibuang selama trafik berlangsung.
+- `pcq-queues=1/1` menunjukkan satu subqueue aktif pada masing-masing arah dalam pengujian ini. Hanya satu alamat IP klien yang menghasilkan trafik.
+
+Hasil ini mendukung kesimpulan bahwa Simple Queue dan PCQ memproses trafik Guest. Namun, pengujian ini belum membuktikan bahwa batas maksimum selalu tepat pada 256 kbps. Kecepatan server tujuan, kondisi jaringan, dan batas throughput CHR Free dapat memengaruhi hasil pengukuran.
+
+### Status dan batas pengujian
+
+**Status: pengujian pemrosesan trafik satu klien berhasil.**
+
+Pengujian pembagian bandwidth PCQ antar-klien belum dilakukan. GUEST1 merupakan VPCS dan tidak digunakan untuk menghasilkan download HTTP. Karena itu, belum ada bukti bahwa dua alamat IP menerima pembagian bandwidth secara bersamaan.
+
+Untuk menguji fairness PCQ, diperlukan minimal dua klien Guest dengan alamat IP berbeda yang menghasilkan trafik secara bersamaan. Hasil `pcq-queues=1/1` pada pengujian ini tidak boleh ditafsirkan sebagai keberhasilan pembagian bandwidth multi-klien.
+
+### Bukti pengujian
+
+Simpan screenshot pada lokasi berikut setelah berkas bukti tersedia:
+
+- `../bukti-pengujian/qos/qos-download-client.png`
+- `../bukti-pengujian/qos/qos-queue-stats.png`
+
