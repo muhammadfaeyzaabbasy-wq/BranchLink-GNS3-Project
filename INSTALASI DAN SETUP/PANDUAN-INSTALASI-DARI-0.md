@@ -58,11 +58,14 @@ GNS3 VM menjalankan perangkat virtual yang membutuhkan backend virtualisasi, ter
 
 1. Buka GNS3 Desktop.
 2. klik interface Edit -> Preferences. Atau shortcutnya ctrl+shift+p tekan secara bersamaan.
+
 <img width="373" height="30" alt="image" src="https://github.com/user-attachments/assets/8d709645-f6ee-4f10-8565-a927293d9fc8" />
 
-<img width="307" height="126" alt="image" src="https://github.com/user-attachments/assets/c241bc3d-2d80-4d78-a52f-b081bbed673e" />
 
-4. Pilih penggunaan GNS3 VM.
+<img width="307" height="126" alt="S" src="https://github.com/user-attachments/assets/c241bc3d-2d80-4d78-a52f-b081bbed673e" />
+
+
+3. Pilih penggunaan GNS3 VM.
 
 <img width="125" height="89" alt="image" src="https://github.com/user-attachments/assets/eaf25784-1467-4e31-9270-f7ae212e2712" />
 
@@ -78,8 +81,11 @@ GNS3 VM menjalankan perangkat virtual yang membutuhkan backend virtualisasi, ter
 
 Note: *Silakan tunggu sampai server VM sinkron dengan GNS3*
 
-Jika sudah terkonek dengan VM, biasanya di bagian Server Summary di tab bagian kanan, di bawah nama perangkat, ada GNS3 VM yang aktif ditandai dengan dot berwarna hijau!
+
 <img width="401" height="900" alt="image" src="https://github.com/user-attachments/assets/82e58106-91de-460d-8d32-e7dc3d572967" />
+
+
+Jika sudah terkonek dengan VM, biasanya di bagian Server Summary di tab bagian kanan, di bawah nama perangkat, ada GNS3 VM yang aktif ditandai dengan dot berwarna hijau!
 
 Pastikan versi GNS3 Desktop dan GNS3 VM cocok. Pada lingkungan proyek ini, keduanya menggunakan versi 2.2.63.
 
